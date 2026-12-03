@@ -1,0 +1,61 @@
+.admin-dashboard { max-width: 1100px; margin-inline: auto; }
+.admin-dashboard .work-muted { font-size: .88rem; }
+.admin-bar, .admin-tab-list { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.admin-bar { justify-content: space-between; }
+.admin-bar p, .admin-accounts h2 + p { margin-top: 4px; }
+.admin-tab-list .work-button[aria-pressed='true'] { background: var(--vs-tint); border-color: var(--vs-green); color: var(--vs-green-dark); }
+.admin-field { min-width: 0; display: grid; align-content: start; gap: 6px; color: var(--vs-ink); font-size: .9rem; font-weight: 760; }
+.admin-field :is(input, select, textarea) { width: 100%; font-weight: 520; }
+.admin-field .work-muted { font-size: .81rem; font-weight: 550; }
+.admin-narrow { max-width: 420px; }
+.admin-textarea { resize: vertical; min-height: 84px; }
+.admin-wide { grid-column: 1 / -1; }
+.admin-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.admin-fields { display: grid; gap: 12px; min-width: 0; }
+.admin-fieldset { padding: 0; margin: 0; min-inline-size: 0; border: 0; }
+.admin-fieldset legend { padding: 0 0 8px; font-weight: 820; }
+.admin-search { display: grid; grid-template-columns: minmax(0, 420px) auto; gap: 10px; justify-content: start; align-items: end; }
+.admin-account-name { min-width: 0; display: flex; align-items: center; gap: 10px; overflow-wrap: anywhere; }
+.admin-account-name svg { color: var(--vs-green); flex-shrink: 0; }
+.admin-account-row { display: grid; grid-template-columns: minmax(115px, 1fr) minmax(125px, .85fr) minmax(125px, .85fr) max-content; gap: 12px; align-items: end; padding: 12px 0; border-top: 1px solid var(--vs-line); }
+.admin-account-row .admin-account-name { align-self: center; }
+.admin-account-restriction { grid-column: 2 / -1; align-self: center; }
+.admin-exam-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.admin-exam-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 10px; border: 1px solid var(--vs-line); border-radius: 11px; }
+.admin-exam-list strong { overflow-wrap: anywhere; }
+.admin-list-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--vs-tint); color: var(--vs-green); }
+.admin-status { display: inline-flex; justify-self: start; align-items: center; gap: 5px; width: max-content; padding: 3px 8px; border-radius: 8px; background: #fff2d9; color: #724806; font-size: .82rem; font-weight: 800; }
+.admin-status[data-status='published'] { background: var(--vs-tint); color: var(--vs-green-dark); }
+.admin-status[data-status='archived'] { background: var(--vs-paper); color: var(--vs-muted); }
+.admin-editor-actions { position: sticky; top: var(--vs-header, 68px); background: var(--vs-white); z-index: 2; padding-block: 6px; }
+.admin-exam-edit :is(input, select, textarea, summary):focus-visible { scroll-margin-top: calc(var(--vs-header, 68px) + 65px); }
+.admin-file-button { position: relative; }
+.admin-file-button:focus-within { outline: 3px solid var(--vs-focus); outline-offset: 3px; }
+.admin-file-button input { opacity: 0; position: absolute; inset: 0; max-width: 100%; cursor: pointer; }
+.admin-file-button:has(input:disabled) { opacity: .52; cursor: default; }
+.admin-sections { display: grid; gap: 12px; padding-top: 14px; border-top: 1px solid var(--vs-line); }
+.admin-audio { padding: 12px; border: 1px solid var(--vs-line); border-radius: 11px; background: var(--vs-paper); }
+.admin-audio audio { width: 100%; max-width: 430px; }
+.admin-question { min-width: 0; border: 1px solid var(--vs-line); border-radius: 11px; padding: 0 13px; }
+.admin-question > summary { min-height: 44px; cursor: pointer; padding-block: 11px; overflow-wrap: anywhere; }
+.admin-question > summary > span { margin-left: 8px; color: var(--vs-muted); font-size: .87rem; }
+.admin-question > summary > .admin-status { color: var(--vs-green-dark); }
+.admin-question > .admin-fields { padding: 3px 0 12px; }
+
+@media (max-width: 730px) {
+  .admin-account-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-account-name, .admin-account-restriction { grid-column: 1 / -1; }
+  .admin-account-row button { justify-self: start; }
+  .admin-exam-list li { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .admin-exam-list .admin-status { grid-column: 2; grid-row: 2; }
+  .admin-exam-list button { grid-row: span 2; grid-column: 3; }
+}
+
+@media (max-width: 480px) {
+  .admin-grid-2, .admin-search { grid-template-columns: minmax(0, 1fr); }
+  .admin-search button { justify-self: start; }
+  .admin-editor-actions { position: static; }
+  .admin-exam-list li { gap: 7px; }
+  .admin-exam-list button { padding-inline: 9px; }
+  .admin-list-icon { width: 34px; height: 34px; }
+}

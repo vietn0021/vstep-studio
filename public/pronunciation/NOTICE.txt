@@ -1,0 +1,26 @@
+Pronunciada pronunciation scoring engine and English scoring data
+Copyright the Pronunciada contributors. Apache License 2.0, see LICENSE-APACHE.txt.
+Source: https://github.com/moglearn/pronunciada/tree/8ede99219ebfb4bb0caa741a5752082a471431e1
+Upstream notices: https://github.com/moglearn/pronunciada/blob/8ede99219ebfb4bb0caa741a5752082a471431e1/NOTICE
+Licensing and data credits: https://github.com/moglearn/pronunciada/blob/8ede99219ebfb4bb0caa741a5752082a471431e1/docs/LICENSING.md
+
+The WASM binary and English scoring bundle are from the upstream browser demonstration.
+https://pronunciada-demo.cada-develop.workers.dev/
+Its Emscripten JavaScript glue was changed from a classic script to an ES-module factory.
+
+ZIPA acoustic model, CC BY 4.0
+Zhu et al., ZIPA: A family of efficient models for multilingual phone recognition.
+https://github.com/lingjzhu/zipa
+Original weights: https://huggingface.co/anyspeech/zipa-small-crctc-500k
+Quantized by the Pronunciada project. This scoring copy additionally exports internal graph layers.
+https://huggingface.co/kimitonatsu/pronunciada
+https://pronunciada-demo.cada-develop.workers.dev/models/model.onnx
+https://creativecommons.org/licenses/by/4.0/
+SHA-256: b1daf6225cd93a792c7ea2b7159eb8fed11945a38a0af4deaabea06884228308
+
+CMU Pronouncing Dictionary (CMUdict)
+Copyright (C) 1993–2015 Carnegie Mellon University. See LICENSE-CMUDICT.txt.
+https://github.com/cmusphinx/cmudict
+The browser dictionary shards (en-a.bin through en-z.bin) contain gzip-compressed English syllables
+and valid IPA alternatives prepared with the upstream English front-end from CMUdict.
+The en-lts.bin fallback is the gzip letter-to-sound table from Pronunciada's English front-end.

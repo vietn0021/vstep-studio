@@ -1,0 +1,48 @@
+.work-panel.work-progress { gap: 16px; }
+.work-progress-heading { display: flex; align-items: center; gap: 11px; }
+.work-progress-heading .work-heading-icon { width: 42px; height: 42px; border-radius: 12px; }
+.work-progress .work-progress-heading p { margin-top: 3px; font-size: .875rem; }
+.work-progress-overview { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 12px; }
+.work-progress-overview > div { display: grid; align-content: center; gap: 4px; border-radius: 12px; background: var(--vs-tint); color: var(--vs-green-dark); padding: 12px 14px; }
+.work-progress-overview span { font-size: .85rem; }
+.work-progress-overview strong { font-size: clamp(1rem, 2vw, 1.23rem); line-height: 1.35; }
+.work-progress-overview small { font-size: .85em; }
+.work-progress-series { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.work-progress-series-button { display: grid; justify-items: start; align-content: start; gap: 3px; min-width: 0; padding: 9px 11px; text-align: left; background: var(--vs-white); color: var(--vs-ink); border: 1px solid var(--vs-line); border-radius: 10px; }
+.work-progress-series-button:hover { background: var(--vs-paper); }
+.work-progress-series-button[aria-pressed=true] { border-color: var(--vs-green); background: var(--vs-tint); }
+.work-progress-series-button span { display: flex; align-items: center; gap: 6px; font-size: .83rem; font-weight: 750; }
+.work-progress-series-button i { width: 8px; height: 8px; flex: none; border-radius: 50%; }
+.work-progress-series-button strong { font-variant-numeric: tabular-nums; }
+.work-progress-series-button small { color: var(--vs-muted); font-weight: 700; font-size: .75rem; }
+.work-progress-series-button .work-progress-up { color: #16704d; }
+.work-progress-series-button .work-progress-down { color: #9f3b30; }
+.work-progress .work-progress-note { font-size: .84rem; margin-top: -7px; }
+.work-progress-chart { --plot-inset: 9px; --axis-width: 29px; margin: 0; padding: 12px; border: 1px solid var(--vs-line); border-radius: 13px; background: #fcfefd; }
+.work-progress-chart figcaption { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; margin-bottom: 10px; }
+.work-progress-legend { display: inline-flex; align-items: center; gap: 6px; color: #775215; font-size: .82rem; font-weight: 700; }
+.work-progress-legend i { width: 20px; border-top: 2px dashed #986818; }
+.work-progress-chart-body { display: grid; grid-template-columns: var(--axis-width) minmax(0, 1fr); height: clamp(146px, 24vw, 225px); }
+.work-progress-y-axis { position: relative; margin-block: var(--plot-inset); text-align: right; }
+.work-progress-y-axis span { position: absolute; right: 2px; transform: translateY(-50%); }
+.work-progress-y-axis, .work-progress-x-axis { color: var(--vs-muted); font-size: .75rem; font-variant-numeric: tabular-nums; line-height: 1; }
+.work-progress-plot { position: relative; min-width: 0; }
+.work-progress-rules { position: absolute; inset: var(--plot-inset); }
+.work-progress-rules i { position: absolute; inset-inline: 0; border-top: 1px solid var(--vs-line); }
+.work-progress-rules .work-progress-goal { border-top: 2px dashed #986818; }
+.work-progress-line { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.work-progress-x-axis { position: relative; margin: 4px var(--plot-inset) 0 calc(var(--axis-width) + var(--plot-inset)); height: .85rem; }
+.work-progress-x-axis span { position: absolute; transform: translateX(-50%); }
+.work-progress-detail { display: flex; flex-wrap: wrap; align-items: end; gap: 9px 14px; }
+.work-progress-detail label { display: grid; gap: 4px; min-width: 0; font-size: .85rem; font-weight: 750; }
+.work-progress-detail select { width: 100%; }
+.work-progress-detail p { color: var(--vs-muted); padding-block: 10px; }
+.work-progress-detail p strong { color: var(--vs-green-dark); }
+.work-progress-detail button { margin-inline-start: auto; }
+@media (max-width: 590px) {
+  .work-progress-series { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .work-progress-series-button { padding-inline: 7px; }
+  .work-progress-series-button:first-child { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+  .work-progress-overview { gap: 7px; }
+  .work-progress-overview > div { padding-inline: 10px; }
+}

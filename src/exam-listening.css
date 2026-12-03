@@ -1,0 +1,49 @@
+.work-exam-listening {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
+  padding: clamp(13px, 2.5vw, 20px);
+  border: 1px solid #c2e4d9;
+  border-radius: 14px;
+  color: var(--vs-green-dark, #084e43);
+  background: var(--vs-tint, #e2f5ee);
+}
+
+.work-exam-listening-icon {
+  display: grid;
+  width: 45px;
+  height: 45px;
+  flex: none;
+  place-items: center;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.work-exam-listening-details {
+  display: grid;
+  flex: 1 1 210px;
+  gap: 5px;
+  min-width: 0;
+}
+
+.work-exam-listening-details p { font-size: .9rem; }
+.work-exam-listening-details p[role="alert"] { color: #783815; }
+
+.work-exam-listening-details progress {
+  width: min(170px, 100%);
+  height: 7px;
+  margin-top: 3px;
+  accent-color: var(--vs-green, #086d5f);
+}
+
+.work-exam-listening-countdown {
+  width: fit-content;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #fff;
+  font-size: .83rem;
+  font-weight: 790;
+  font-variant-numeric: tabular-nums;
+}

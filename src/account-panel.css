@@ -1,0 +1,132 @@
+.work-account { max-width: 880px; }
+
+.work-account-card {
+  min-width: 0;
+  border: 1px solid var(--vs-line, #dbe7e3);
+  border-radius: var(--vs-radius, 19px);
+  background: var(--vs-white, #fff);
+  overflow: hidden;
+}
+
+.work-account-guest {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+}
+
+.work-account-intro {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 18px;
+  padding: clamp(22px, 4vw, 44px);
+  color: #fff;
+  background: linear-gradient(150deg, #086d5f, #084e43 86%);
+}
+
+.work-account-intro-icon {
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border: 1px solid #ffffff45;
+  border-radius: 15px;
+  background: #ffffff17;
+}
+
+.work-account-intro h2 { font-size: clamp(1.35rem, 3vw, 1.95rem); letter-spacing: -.04em; }
+.work-account-intro p { margin-top: 8px; max-width: 28ch; color: #e3f8f0; }
+
+.work-account-form-panel {
+  display: grid;
+  align-content: center;
+  gap: 19px;
+  min-width: 0;
+  padding: clamp(20px, 4vw, 40px);
+}
+
+.work-account-form-panel h2 { font-size: clamp(1.35rem, 3vw, 1.7rem); letter-spacing: -.035em; }
+.work-account-form { display: grid; gap: 15px; }
+.work-account-field { display: grid; gap: 6px; min-width: 0; }
+.work-account-field label { font-weight: 780; }
+.work-account-field .work-input { width: 100%; font-size: 1rem; }
+.work-account-field .work-input[aria-invalid="true"] { border-color: #a13e2a; }
+.work-account-hint, .work-account-field-error { font-size: .875rem; }
+.work-account-field-error { color: #8f2d25; }
+
+.work-account-password { display: grid; position: relative; }
+.work-account-password .work-input { padding-right: 47px; }
+.work-account-reveal {
+  display: grid;
+  position: absolute;
+  inset: 0 1px 0 auto;
+  min-width: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  color: var(--vs-green-dark, #084e43);
+  background: transparent;
+}
+.work-account-reveal:hover { background: var(--vs-tint, #e2f5ee); }
+
+.work-account-submit { justify-self: stretch; }
+.work-account-switch { color: var(--vs-muted, #526b66); }
+.work-account-mode {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--vs-green-dark, #084e43);
+  background: transparent;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.work-account-mode:disabled { opacity: .52; }
+.work-account-entry-links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; }
+.work-account-back, .work-account-save { justify-self: start; }
+
+.work-account-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.work-account-profile {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: clamp(16px, 3vw, 28px);
+}
+.work-account-profile-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.work-account-profile-main h2 { overflow-wrap: anywhere; }
+.work-account-email-address { overflow-wrap: anywhere; }
+.work-account-profile .work-error { flex-basis: 100%; }
+
+.work-account-security-panel { display: grid; gap: 10px; padding: clamp(16px, 3vw, 28px); }
+.work-account-security-panel h2 { display: flex; align-items: center; gap: 9px; }
+.work-account-security-panel h2 svg, .work-account-security summary svg { color: var(--vs-green, #086d5f); flex-shrink: 0; }
+.work-account-security { border: 1px solid var(--vs-line, #dbe7e3); border-radius: 12px; }
+.work-account-security summary { display: flex; min-height: 48px; align-items: center; flex-wrap: wrap; gap: 5px 8px; padding: 9px 12px; cursor: pointer; border-radius: 12px; }
+.work-account-security summary::-webkit-details-marker { display: none; }
+.work-account-security summary::after { content: ''; height: 8px; width: 8px; margin: 0 1px 3px auto; border-right: 2px solid var(--vs-green, #086d5f); border-bottom: 2px solid var(--vs-green, #086d5f); transform: rotate(45deg); }
+.work-account-security[open] summary::after { margin-bottom: -3px; transform: rotate(225deg); }
+.work-account-security summary:hover { background: var(--vs-paper, #f4f8f7); }
+.work-account-security > .work-account-form { padding: 4px 12px 16px; max-width: 570px; }
+.work-account-email-state { color: #76521e; background: #fff4db; border-radius: 7px; padding: 3px 7px; font-size: .8rem; font-weight: 750; }
+.work-account-email-state[data-verified=true] { color: var(--vs-green-dark, #084e43); background: var(--vs-tint, #e2f5ee); }
+
+@media (max-width: 720px) {
+  .work-account-guest { grid-template-columns: 1fr; }
+  .work-account-intro { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 13px; }
+  .work-account-intro h2 { font-size: 1.2rem; }
+  .work-account-intro p { margin-top: 4px; max-width: unset; font-size: .9rem; }
+  .work-account-intro-icon { width: 47px; height: 47px; }
+}

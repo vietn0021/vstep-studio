@@ -1,0 +1,27 @@
+.work-roadmap .work-roadmap-overview, .work-roadmap .work-roadmap-week { gap: 14px; }
+.work-roadmap-overview h2 + p, .work-roadmap h2 + p { margin-top: 4px; }
+.work-roadmap .work-roadmap-gap { padding: 8px 12px; border-radius: 8px; background: var(--vs-tint); color: var(--vs-green-dark); font-size: .875rem; }
+.work-roadmap-ranking { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.work-roadmap-ranking div { padding: 8px 12px; border: 1px solid var(--vs-line); border-radius: 10px; }
+.work-roadmap-ranking [data-priority=true] { background: var(--vs-tint); color: var(--vs-green-dark); }
+.work-roadmap-ranking dt { font-size: .86rem; }
+.work-roadmap-ranking dd { margin: 0; font-weight: 800; }
+.work-roadmap-week h2, .work-roadmap-meta span { display: inline-flex; align-items: center; gap: 7px; }
+.work-roadmap-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; }
+.work-roadmap-days button { position: relative; min-height: 54px; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px 4px; border: 1px solid var(--vs-line); border-radius: 9px; background: var(--vs-white); color: var(--vs-ink); }
+.work-roadmap-days button:hover { background: var(--vs-paper); }
+.work-roadmap-days button[aria-pressed=true] { background: var(--vs-tint); border-color: var(--vs-green); color: var(--vs-green-dark); }
+.work-roadmap-days button span, .work-roadmap-meta { color: var(--vs-muted); font-size: .82rem; }
+.work-roadmap-check { position: absolute; right: 4px; top: 3px; color: var(--vs-green); }
+.work-roadmap-task { display: grid; gap: 9px; padding: clamp(13px, 2.6vw, 21px); border: 1px solid var(--vs-line); border-radius: 12px; background: #f7fbf9; }
+.work-roadmap-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; }
+.work-roadmap-meta .work-tag { padding: 3px 8px; }
+.work-roadmap-task h3 { font-size: clamp(1.16rem, 2vw, 1.45rem); letter-spacing: -.015em; }
+.work-roadmap-exam { font-weight: 750; color: var(--vs-green-dark); }
+.work-roadmap-task .work-actions { margin-top: 5px; }
+.work-roadmap-feedback { display: grid; justify-items: start; gap: 8px; margin-top: 6px; padding: 12px 14px; background: var(--vs-white); border: 1px solid var(--vs-line); border-radius: 10px; }
+.work-roadmap-feedback h4 { margin: 0; font-size: .97rem; }
+@media (max-width: 530px) {
+  .work-roadmap-ranking div { padding-inline: 7px; }
+  .work-roadmap-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

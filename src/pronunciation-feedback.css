@@ -1,0 +1,140 @@
+.work-pronunciation {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  padding: clamp(14px, 2.5vw, 22px);
+  border: 1px solid var(--vs-line, #dbe7e3);
+  border-radius: 14px;
+  background: #f4faf7;
+  overflow-wrap: anywhere;
+}
+
+.work-pronunciation-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.work-pronunciation-header h3,
+.work-pronunciation h4 {
+  color: var(--vs-green-dark, #084e43);
+}
+
+.work-pronunciation-header p { margin-top: 3px; }
+
+.work-pronunciation-scores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(112px, 100%), 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.work-pronunciation-scores > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 12px;
+  padding: 9px 12px;
+  border: 1px solid var(--vs-line, #dbe7e3);
+  border-radius: 10px;
+  background: white;
+}
+
+.work-pronunciation-scores dt {
+  color: var(--vs-muted, #526b66);
+  font-weight: 740;
+}
+
+.work-pronunciation-scores dd {
+  color: var(--vs-green-dark, #084e43);
+  margin: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.work-pronunciation-scores strong { font-size: 1.35rem; }
+
+.work-pronunciation-words,
+.work-pronunciation-intonation {
+  display: grid;
+  gap: 8px;
+}
+
+.work-pronunciation h4 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.work-pronunciation .work-pronunciation-words .work-pronunciation-list,
+.work-pronunciation .work-pronunciation-intonation .work-pronunciation-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work-pronunciation-word,
+.work-pronunciation-moment {
+  display: grid;
+  min-width: 0;
+  gap: 8px;
+  padding: 11px 12px;
+  border: 1px solid var(--vs-line, #dbe7e3);
+  border-radius: 10px;
+  background: white;
+}
+
+.work-pronunciation-word-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+}
+
+.work-pronunciation-word-head strong { font-size: 1.08rem; }
+
+.work-pronunciation-time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--vs-muted, #526b66);
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.work-pronunciation-word-score {
+  margin-left: auto;
+  color: #783815;
+  background: #fff1e4;
+  border-radius: 7px;
+  padding: 3px 7px;
+  font-size: .875rem;
+  font-weight: 760;
+  white-space: nowrap;
+}
+
+.work-pronunciation-phonemes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 15px;
+  margin: 0;
+  font-size: .9rem;
+}
+
+.work-pronunciation-phonemes > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 3px 6px;
+  min-width: 0;
+}
+
+.work-pronunciation-phonemes dt { color: var(--vs-muted, #526b66); }
+.work-pronunciation-phonemes dd { margin: 0; font-weight: 740; }
+.work-pronunciation-moment .work-button { justify-self: start; }
+.work-pronunciation-advice { margin: 0; padding-left: 1.25em; }

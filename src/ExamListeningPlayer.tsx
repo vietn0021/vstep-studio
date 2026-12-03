@@ -1,0 +1,151 @@
+import { AudioLines, CircleCheck, Headphones, Play, RefreshCw } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import './exam-listening.css';
+
+type Props = {
+  clips: { source: string }[];
+  part: number;
+  completed?: boolean;
+  interrupted?: boolean;
+  onComplete: () => void;
+  onStarted?: () => void;
+};
+
+type Position =
+  | { phase: 'ready' | 'complete' | 'loading' | 'playing' | 'blocked' | 'failed'; index: number }
+  | { phase: 'reading'; index: number; seconds: number };
+
+export default function ExamListeningPlayer({ clips, part, completed, interrupted, onComplete, onStarted }: Props) {
+  const titleId = useId();
+  const [position, setPosition] = useState<Position>({ phase: 'ready', index: 0 });
+  const current = useRef<Position>(position);
+  const audio = useRef<HTMLAudioElement>(null);
+  const readingTimer = useRef<number | undefined>(undefined);
+  const attempt = useRef(0);
+  const readingTime = part === 1 ? 4 : 10;
+  const total = clips.length;
+
+  function show(next: Position) {
+    current.current = next;
+    setPosition(next);
+  }
+
+  useEffect(() => {
+    const player = audio.current;
+    return () => {
+      attempt.current++;
+      window.clearInterval(readingTimer.current);
+      player?.pause();
+      if (player?.hasAttribute('src')) {
+        player.removeAttribute('src');
+        player.load();
+      }
+    };
+  }, []);
+
+  async function play(index: number, loadSource: boolean) {
+    const player = audio.current;
+    const source = clips[index]?.source;
+    if (!player || !source) {
+      show({ phase: 'failed', index });
+      return;
+    }
+
+    const request = ++attempt.current;
+    show({ phase: 'loading', index });
+    try {
+      if (loadSource) {
+        player.src = source;
+        player.load();
+      }
+      await player.play();
+    } catch (cause) {
+      if (attempt.current !== request || current.current.phase !== 'loading') return;
+      const blocked = cause instanceof DOMException && cause.name === 'NotAllowedError';
+      show({ phase: blocked ? 'blocked' : 'failed', index });
+    }
+  }
+
+  function start() {
+    if (current.current.phase !== 'ready') return;
+    void play(0, true);
+    onStarted?.();
+  }
+
+  function retry() {
+    const { phase, index } = current.current;
+    if (phase === 'blocked' || phase === 'failed') void play(index, phase === 'failed');
+  }
+
+  function advance() {
+    const state = current.current;
+    if (state.phase !== 'playing' || !audio.current?.ended) return;
+    const index = state.index + 1;
+    if (index === total) {
+      show({ phase: 'complete', index });
+      onComplete();
+      return;
+    }
+
+    show({ phase: 'reading', index, seconds: readingTime });
+    const resumesAt = Date.now() + readingTime * 1_000;
+    readingTimer.current = window.setInterval(() => {
+      const seconds = Math.max(0, Math.ceil((resumesAt - Date.now()) / 1_000));
+      if (!seconds) {
+        window.clearInterval(readingTimer.current);
+        void play(index, true);
+      } else if (current.current.phase === 'reading' && seconds !== current.current.seconds) {
+        show({ phase: 'reading', index, seconds });
+      }
+    }, 250);
+  }
+
+  function handlePlaying() {
+    const state = current.current;
+    if (state.phase === 'loading') show({ phase: 'playing', index: state.index });
+  }
+
+  function handlePause() {
+    const state = current.current;
+    const player = audio.current;
+    if (state.phase === 'playing' && player?.paused && !player.ended && !player.error) {
+      show({ phase: 'blocked', index: state.index });
+    }
+  }
+
+  function handleError() {
+    const state = current.current;
+    if ((state.phase === 'loading' || state.phase === 'playing' || state.phase === 'blocked') && audio.current?.error) {
+      show({ phase: 'failed', index: state.index });
+    }
+  }
+
+  const { phase, index } = completed ? { phase: 'complete', index: total } : position;
+  const nextClip = Math.min(index + 1, total);
+  const message = {
+    ready: `Đọc trước câu hỏi rồi bấm bắt đầu. Mỗi đoạn phát một lần, cách nhau ${readingTime} giây.`,
+    loading: `Đang tải đoạn ${nextClip}/${total}…`,
+    playing: `Đang phát đoạn ${nextClip}/${total}.`,
+    reading: `Đọc câu hỏi cho đoạn ${nextClip}/${total}.`,
+    complete: interrupted ? 'Phần nghe đã được mở trước khi rời bài. Bạn có thể tiếp tục với phần kế tiếp.' : 'Đã phát hết các đoạn trong phần này.',
+    blocked: `Trình duyệt cần thao tác để tiếp tục đoạn ${nextClip}/${total}.`,
+    failed: `Gặp lỗi khi phát đoạn ${nextClip}/${total}. Hãy thử tải lại đoạn này.`,
+  }[phase];
+  const Icon = phase === 'complete' ? CircleCheck : phase === 'playing' ? AudioLines : Headphones;
+
+  return <section className="work-exam-listening" aria-labelledby={titleId}>
+    <audio ref={audio} hidden preload="none" onPlaying={handlePlaying} onEnded={advance} onPause={handlePause} onError={handleError} />
+    <div className="work-exam-listening-icon"><Icon size={23} aria-hidden="true" /></div>
+    <div className="work-exam-listening-details">
+      <h2 id={titleId}>Phần {part} · Nghe thi thử</h2>
+      {total === 0 && <p className="work-muted" role="status">Chưa có âm thanh cho phần này.</p>}
+      {total > 0 && <>
+        <p role={phase === 'blocked' || phase === 'failed' ? 'alert' : 'status'}>{message}</p>
+        {phase === 'reading' && position.phase === 'reading' && <span className="work-exam-listening-countdown" role="timer" aria-live="off">Bắt đầu sau {position.seconds} giây</span>}
+        <progress aria-label={`Tiến độ nghe phần ${part}`} value={index} max={total} />
+      </>}
+    </div>
+    {total > 0 && phase === 'ready' && <button className="work-button" type="button" onClick={start}><Play size={17} aria-hidden="true" /> Bắt đầu phần {part}</button>}
+    {(phase === 'blocked' || phase === 'failed') && <button className="work-button work-secondary" type="button" onClick={retry}>{phase === 'failed' ? <RefreshCw size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}{phase === 'failed' ? 'Thử tải lại đoạn' : 'Tiếp tục phát'}</button>}
+  </section>;
+}
