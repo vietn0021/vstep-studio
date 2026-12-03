@@ -11,6 +11,7 @@ test('serves a public built-in clip with its original bytes, byte ranges and HEA
   assert.equal(full.status, 200);
   assert.equal(full.headers.get('content-type'), 'audio/mpeg');
   assert.equal(full.headers.get('accept-ranges'), 'bytes');
+  assert.equal(full.headers.get('cache-control'), 'private, max-age=86400');
   assert.deepEqual(new Uint8Array(await full.arrayBuffer()), bytes);
   const head = await api.fetch(new Request(url, { method: 'HEAD' }));
   assert.equal(head.headers.get('content-length'), String(bytes.length));
@@ -25,7 +26,7 @@ test('serves a public built-in clip with its original bytes, byte ranges and HEA
     assert.equal(partial.headers.get('content-range'), contentRange);
     assert.deepEqual(new Uint8Array(await partial.arrayBuffer()), expected);
   }
-  for (const range of ['bytes=-', 'bytes=8-', 'bytes=1-2,4-6', 'bytes=4-3']) {
+  for (const range of ['bytes=-', 'bytes=7-', 'bytes=8-', 'bytes=1-2,4-6', 'bytes=4-3']) {
     assert.equal((await api.fetch(new Request(url, { headers: { range } }))).status, 416);
   }
 });

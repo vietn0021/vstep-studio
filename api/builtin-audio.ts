@@ -2,6 +2,8 @@ import { audioResponse, builtInAudioPrefix, isBuiltInAudioFile, readAudioBlob } 
 
 const readClip = (file: string) => readAudioBlob(builtInAudioPrefix + file, true);
 const noStore = { 'Cache-Control': 'no-store' };
+// Cache in the browser so Vercel forwards Range requests to the handler.
+const browserCache = 'private, max-age=86400';
 
 export function createBuiltInAudioHandler(read = readClip) {
   return {
@@ -11,7 +13,7 @@ export function createBuiltInAudioHandler(read = readClip) {
       if (!isBuiltInAudioFile(file)) return new Response(null, { status: 404, headers: noStore });
       try {
         const bytes = await read(file);
-        return bytes ? audioResponse(request, bytes, 'mp3', 'public, max-age=86400') : new Response(null, { status: 404, headers: noStore });
+        return bytes ? audioResponse(request, bytes, 'mp3', browserCache) : new Response(null, { status: 404, headers: noStore });
       } catch {
         return new Response(null, { status: 503, headers: noStore });
       }
