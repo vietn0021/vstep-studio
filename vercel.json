@@ -7,6 +7,7 @@
     "api/exam-import.ts": { "maxDuration": 100 }
   },
   "rewrites": [
+    { "source": "/audio/:file", "destination": "/api/builtin-audio?file=:file" },
     { "source": "/pronunciation/zipa-q4.onnx", "destination": "https://pronunciada-demo.cada-develop.workers.dev/models/model.onnx" }
   ]
 }

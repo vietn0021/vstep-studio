@@ -1,16 +1,12 @@
 import { randomUUID } from 'node:crypto';
-import { get, put } from '@vercel/blob';
+import { put } from '@vercel/blob';
 import { isAccountOriginAllowed, readSession } from '../server/accounts.ts';
-import { audioExtension, audioMimeTypes, audioPath, audioPrefix, audioToken, type AudioExtension } from '../server/exam-media.ts';
+import { audioExtension, audioMimeTypes, audioPath, audioPrefix, audioResponse, audioToken, readAudioBlob, type AudioExtension } from '../server/exam-media.ts';
 import { isPublishedExamAudio } from '../server/exam-store.ts';
 
 export const audioUploadLimit = 3_500_000;
 const fail = (error: string, status: number) => Response.json({ error }, { status, headers: { 'Cache-Control': 'no-store' } });
-const readAudio = async (file: string) => {
-  const result = await get(audioPrefix + file, { access: 'private', token: audioToken(), useCache: false });
-  if (!result || result.statusCode !== 200 || !result.stream) return;
-  return new Response(result.stream).arrayBuffer();
-};
+const readAudio = (file: string) => readAudioBlob(audioPrefix + file, false);
 
 function matchesAudio(bytes: Uint8Array, extension: AudioExtension) {
   const has = (text: string, offset = 0) => [...text].every((char, i) => bytes[offset + i] === char.charCodeAt(0));
@@ -21,15 +17,6 @@ function matchesAudio(bytes: Uint8Array, extension: AudioExtension) {
     case 'm4a': return has('ftyp', 4);
     case 'ogg': return has('OggS');
   }
-}
-
-function byteRange(range: string, size: number) {
-  const match = /^bytes=(\d*)-(\d*)$/.exec(range);
-  if (!match || (!match[1] && !match[2]) || !size) return;
-  const from = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
-  const to = Math.min(size - 1, match[1] && match[2] ? Number(match[2]) : size - 1);
-  if (!Number.isSafeInteger(from) || !Number.isSafeInteger(to) || from > to || from >= size) return;
-  return { from, to };
 }
 
 export function createExamAudioHandler({
@@ -64,22 +51,7 @@ export function createExamAudioHandler({
         if (!published && !['admin', 'editor'].includes((await session(request))?.role ?? '')) return fail('Không tìm thấy tệp âm thanh.', 404);
         const bytes = await read(file);
         if (!bytes) return fail('Không tìm thấy tệp âm thanh.', 404);
-        const size = bytes.byteLength;
-        const headers = new Headers({
-          'Content-Type': audioMimeTypes[extension], 'X-Content-Type-Options': 'nosniff',
-          'Accept-Ranges': 'bytes', 'Cache-Control': published ? 'public, max-age=3600' : 'private, no-store',
-        });
-        const range = request.headers.get('range');
-        if (range) {
-          const selected = byteRange(range, size);
-          if (!selected) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}`, 'Cache-Control': 'no-store' } });
-          const { from, to } = selected;
-          headers.set('Content-Range', `bytes ${from}-${to}/${size}`);
-          headers.set('Content-Length', String(to - from + 1));
-          return new Response(request.method === 'HEAD' ? null : bytes.slice(from, to + 1), { status: 206, headers });
-        }
-        headers.set('Content-Length', String(size));
-        return new Response(request.method === 'HEAD' ? null : bytes, { headers });
+        return audioResponse(request, bytes, extension, published ? 'public, max-age=3600' : 'private, no-store');
       } catch {
         return fail('Chưa thể kết nối đến kho âm thanh.', 503);
       }

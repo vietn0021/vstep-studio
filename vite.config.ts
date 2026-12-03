@@ -1,14 +1,23 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig, type Connect } from 'vite';
+import { defineConfig, type Connect, type ProxyOptions } from 'vite';
 import account from './api/account.ts';
 import adminAccounts from './api/admin-accounts.ts';
 import adminExams from './api/admin-exams.ts';
+import builtInAudio from './api/builtin-audio.ts';
 import examAudio, { audioUploadLimit } from './api/exam-audio.ts';
 import examImport, { examImportRequestLimit } from './api/exam-import.ts';
 import study from './api/study.ts';
 import { adminExamRequestLimit } from './content/admin-exams.ts';
 
-const pronunciationModelProxy = {
+const assetProxy: Record<string, ProxyOptions> = {
+  '^/audio/l[1-9]\\d{0,5}-p[1-3]-[1-9]\\d?\\.mp3(?:\\?.*)?$': {
+    target: 'https://vstep-studio.vercel.app',
+    changeOrigin: true,
+    // Built-in clips are public; avoid sending local development credentials upstream.
+    configure(proxy) {
+      proxy.on('proxyReq', (request) => { request.removeHeader('cookie'); request.removeHeader('authorization'); });
+    },
+  },
   '^/pronunciation/zipa-q4\\.onnx$': {
     target: 'https://pronunciada-demo.cada-develop.workers.dev',
     changeOrigin: true,
@@ -50,13 +59,14 @@ const configureApi = (server: { middlewares: Connect.Server }) => {
   server.middlewares.use('/api/account', handleApi('/api/account', account));
   server.middlewares.use('/api/admin-accounts', handleApi('/api/admin-accounts', adminAccounts));
   server.middlewares.use('/api/admin-exams', handleApi('/api/admin-exams', adminExams, adminExamRequestLimit));
+  server.middlewares.use('/api/builtin-audio', handleApi('/api/builtin-audio', builtInAudio));
   server.middlewares.use('/api/exam-audio', handleApi('/api/exam-audio', examAudio, audioUploadLimit));
   server.middlewares.use('/api/exam-import', handleApi('/api/exam-import', examImport, examImportRequestLimit));
 };
 
 export default defineConfig({
-  server: { proxy: pronunciationModelProxy },
-  preview: { proxy: pronunciationModelProxy },
+  server: { proxy: assetProxy },
+  preview: { proxy: assetProxy },
   worker: { format: 'es' },
   plugins: [react(), {
     name: 'vstep-study-api',
