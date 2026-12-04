@@ -7,7 +7,10 @@ export type AdminAccount = { id: string; username: string; role: AccountRole; ow
 export type AccountProgress = { examId: number; skill: Skill; score: number; date: string };
 export type AccountAttempt = AccountProgress & { id: string; grade: Grade; mode?: 'practice' | 'exam'; fullExamId?: string };
 export type FullExamSummary = { examId: number; fullExamId: string; date: string; scores: { skill: Skill; score: number }[] };
-export type VstepGoal = { target?: VstepTarget; targetDate?: string };
+export const dailyStudyBudget = { min: 2, max: 1440, defaultMinutes: 60 } as const;
+export const isDailyStudyMinutes = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value)
+  && value >= dailyStudyBudget.min && value <= dailyStudyBudget.max;
+export type VstepGoal = { target?: VstepTarget; targetDate?: string; dailyStudyMinutes?: number };
 export type AccountState = VstepGoal & { user: AccountUser | null; history: AccountAttempt[]; progress: AccountProgress[]; fullExams?: FullExamSummary[]; email?: string; emailVerified?: boolean };
 
 export type AccountMailKind = 'verify-email' | 'reset-password';
@@ -16,7 +19,8 @@ export type AccountAction =
   | { action: 'login'; username: string; password: string }
   | { action: 'register'; username: string; password: string; email?: string }
   | { action: 'logout' }
-  | { action: 'set-target'; target: VstepTarget | null; targetDate?: string | null }
+  | { action: 'set-target'; target: VstepTarget | null; targetDate?: string | null; dailyStudyMinutes?: number }
+  | { action: 'set-target'; target?: never; targetDate?: never; dailyStudyMinutes: number }
   | { action: 'change-password'; currentPassword: string; newPassword: string }
   | { action: 'send-verification'; email: string; currentPassword: string }
   | { action: 'verify-email'; token: string }

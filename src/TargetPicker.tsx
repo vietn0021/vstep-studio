@@ -5,7 +5,7 @@ import { calendarDate, calendarDay, vietnamDay } from '../content/calendar';
 import { isVstepTarget, vstepTargets, type VstepTarget } from '../content/types';
 import { formatScore } from './study';
 
-export type TargetProps = VstepGoal & { onTargetChange?: (target: VstepTarget | null, targetDate?: string | null) => Promise<void> };
+export type TargetProps = VstepGoal & { onTargetChange?: (target: VstepTarget | null | undefined, targetDate?: string | null, dailyStudyMinutes?: number) => Promise<void> };
 
 const dateFormat = new Intl.DateTimeFormat('vi-VN', { timeZone: 'UTC', day: '2-digit', month: '2-digit', year: 'numeric' });
 

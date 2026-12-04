@@ -6,7 +6,7 @@ React và Vite chạy giao diện. Vercel Function `/api/study` cấp đề và 
 
 Mục **Lịch sử luyện tập** hiển thị biểu đồ điểm tổng và từng kỹ năng, mức thay đổi so với lần thi trọn bộ liền trước và số điểm tổng còn thiếu để đạt mục tiêu. Biểu đồ giữ điểm của 100 lần thi trọn bộ gần nhất. Các lần thi trước khi có biểu đồ xuất hiện nếu lịch sử chi tiết vẫn còn đủ bốn kỹ năng.
 
-Mục **Lộ trình ôn** xếp lịch 7 ngày theo mục tiêu B1, B2 hoặc C1. Lịch dành thêm buổi cho kỹ năng có điểm thấp từ tối đa 3 lần thi trọn bộ gần nhất, với trọng số cao hơn cho bài mới. Mỗi ngày mở thẳng một bài luyện trong ngân hàng đề. Khi có điểm thi trọn bộ mới, lộ trình tự tính lại.
+Mục **Lộ trình ôn** chia số phút bạn có mỗi ngày cho một kỹ năng chính và một kỹ năng phụ. Lịch dùng mục tiêu B1, B2 hoặc C1, số ngày còn lại và điểm của tối đa 3 lần thi trọn bộ gần nhất, với trọng số cao hơn cho bài mới. Cả hai bài đều mở từ ngân hàng đề. Thời gian ôn được lưu theo tài khoản hoặc trên trình duyệt của khách.
 
 ## Quản trị
 

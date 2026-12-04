@@ -1,7 +1,7 @@
 import { BookOpen, Clock3, FileQuestion, History, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { completedFullExams, recentAccountAttempts, type AccountProgress, type AccountState, type FullExamSummary, type VstepGoal } from '../content/account';
+import { completedFullExams, isDailyStudyMinutes, recentAccountAttempts, type AccountProgress, type AccountState, type FullExamSummary, type VstepGoal } from '../content/account';
 import { calendarDay } from '../content/calendar';
 import { fullExamIdPattern, isVstepTarget, skills, type AccountGradeSync, type ExamSummary, type Grade, type Skill, type StudyMode, type VstepTarget } from '../content/types';
 import AccountPanel from './AccountPanel';
@@ -58,16 +58,19 @@ function App() {
   const [guestGoal, setGuestGoal] = useState<VstepGoal>(() => {
     const saved = fromStorage<unknown>(guestTargetKey, null);
     if (isVstepTarget(saved)) return { target: saved };
-    if (saved && typeof saved === 'object' && 'target' in saved && isVstepTarget(saved.target)) {
+    if (saved && typeof saved === 'object') {
+      const target = 'target' in saved && isVstepTarget(saved.target) ? saved.target : undefined;
       const date = 'targetDate' in saved ? saved.targetDate : undefined;
-      return { target: saved.target, targetDate: typeof date === 'string' && calendarDay(date) !== undefined ? date : undefined };
+      const minutes = 'dailyStudyMinutes' in saved ? saved.dailyStudyMinutes : undefined;
+      return { target, targetDate: target && typeof date === 'string' && calendarDay(date) !== undefined ? date : undefined,
+        dailyStudyMinutes: isDailyStudyMinutes(minutes) ? minutes : undefined };
     }
     return {};
   });
   const savingTarget = useRef(false);
   const user = account?.user ?? null;
   const canManage = user?.role === 'admin' || user?.role === 'editor';
-  const { target, targetDate } = (user ? account : guestGoal) ?? {};
+  const { target, targetDate, dailyStudyMinutes } = (user ? account : guestGoal) ?? {};
   const fullExamKey = `vstep.full-current.${user?.id ?? 'guest'}`;
   const [pending, setPending] = useState<{ key: string; exam: FullExamPointer | null }>();
   const pendingExam = pending?.key === fullExamKey ? pending.exam : fromStorage<FullExamPointer | null>(fullExamKey, null);
@@ -157,15 +160,23 @@ function App() {
     setPending((current) => current?.key === fullExamKey && current.exam?.id === id ? { key: fullExamKey, exam: null } : current);
   }, [fullExamKey]);
 
-  async function changeTarget(target: VstepTarget | null, targetDate?: string | null) {
+  async function changeTarget(target: VstepTarget | null | undefined, targetDate?: string | null, dailyStudyMinutes?: number) {
     if (savingTarget.current) throw new Error('Đang lưu mục tiêu. Vui lòng thử lại sau.');
+    const input = target !== undefined ? { target, targetDate, dailyStudyMinutes }
+      : targetDate === undefined && isDailyStudyMinutes(dailyStudyMinutes) ? { dailyStudyMinutes } : undefined;
+    if (!input) throw new Error('Nhập số phút ôn mỗi ngày hợp lệ.');
     savingTarget.current = true;
     try {
       if (user) {
-        const updated = await accountRequest({ action: 'set-target', target, targetDate });
-        setAccount((current) => current?.user?.id === user.id ? { ...current, target: updated.target, targetDate: updated.targetDate } : current);
+        const updated = await accountRequest({ action: 'set-target', ...input });
+        setAccount((current) => current?.user?.id === user.id ? { ...current, target: updated.target, targetDate: updated.targetDate,
+          dailyStudyMinutes: updated.dailyStudyMinutes } : current);
       } else {
-        const goal = target ? { target, targetDate: targetDate === null ? undefined : targetDate ?? guestGoal.targetDate } : {};
+        const goal = {
+          ...guestGoal,
+          ...(target !== undefined && { target: target ?? undefined, targetDate: target && targetDate !== null ? targetDate ?? guestGoal.targetDate : undefined }),
+          dailyStudyMinutes: dailyStudyMinutes ?? guestGoal.dailyStudyMinutes,
+        };
         if (!toStorage(guestTargetKey, goal)) throw new Error('Trình duyệt chưa lưu được mục tiêu.');
         setGuestGoal(goal);
       }
@@ -280,7 +291,7 @@ function App() {
     : user && canManage ? <AdminPanel key={user.id} user={user} onCatalogChange={() => setCatalogRequest((value) => value + 1)} />
       : <section className="work-panel work-empty"><h1>Quản trị VSTEP</h1><p>{user ? 'Tài khoản này chưa có quyền quản trị.' : 'Đăng nhập bằng tài khoản quản trị hoặc biên tập viên.'}</p>
         <button className="work-button" type="button" onClick={() => go(user ? 'home' : 'account/login/admin')}>{user ? 'Về trang chủ' : 'Đăng nhập'}</button></section>;
-  if (route.view === 'plan') child = account ? <Roadmap key={user?.id ?? 'guest'} target={target} targetDate={targetDate} onTargetChange={changeTarget} history={history}
+  if (route.view === 'plan') child = account ? <Roadmap key={user?.id ?? 'guest'} target={target} targetDate={targetDate} dailyStudyMinutes={dailyStudyMinutes} onTargetChange={changeTarget} history={history}
     saved={user ? account.fullExams : guestFullExams} progress={progress} catalog={catalog} hasPending={Boolean(pendingExam)}
     selectedDay={planSelection?.profile === (user?.id ?? 'guest') ? planSelection.day : undefined} onDayChange={(day) => setPlanSelection({ profile: user?.id ?? 'guest', day })}
     onPractice={(examId, skill) => start(examId, skill, 'practice', true)}

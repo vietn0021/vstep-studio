@@ -2,6 +2,7 @@ import { getDeadline, waitUntil } from '@vercel/functions';
 import {
   AccountError, clearAccountSessionCookie, configuredAccounts, isAccountOriginAllowed, type AccountService,
 } from '../server/accounts.ts';
+import { dailyStudyBudget, isDailyStudyMinutes } from '../content/account.ts';
 import { isVstepTarget } from '../content/types.ts';
 import { calendarDay, vietnamDay } from '../content/calendar.ts';
 import { configuredAccountMailer } from '../server/account-mail.ts';
@@ -42,18 +43,23 @@ export function createAccountHandler(serviceFor: () => AccountService | undefine
         }
         if (data.action === 'set-target') {
           const target = 'target' in data ? data.target : undefined;
-          if (target !== null && !isVstepTarget(target)) return fail('Chọn mục tiêu B1, B2 hoặc C1.', 400);
           const targetDate = 'targetDate' in data ? data.targetDate : undefined;
+          const dailyStudyMinutes = 'dailyStudyMinutes' in data ? data.dailyStudyMinutes : undefined;
+          if (target !== undefined && target !== null && !isVstepTarget(target)) return fail('Chọn mục tiêu B1, B2 hoặc C1.', 400);
+          if (target === undefined && (targetDate !== undefined || dailyStudyMinutes === undefined)) return fail('Chọn mục tiêu hoặc nhập số phút ôn mỗi ngày.', 400);
           if (targetDate !== undefined && targetDate !== null) {
             if (typeof targetDate !== 'string' || !target) return fail('Chọn bậc và ngày mục tiêu hợp lệ.', 400);
             const day = calendarDay(targetDate);
             if (day === undefined) return fail('Ngày mục tiêu không hợp lệ.', 400);
             if (day < vietnamDay(Date.now())) return fail('Ngày mục tiêu phải từ hôm nay trở đi.', 400);
           }
+          if (dailyStudyMinutes !== undefined && !isDailyStudyMinutes(dailyStudyMinutes)) {
+            return fail(`Nhập số phút ôn mỗi ngày từ ${dailyStudyBudget.min} đến ${dailyStudyBudget.max}.`, 400);
+          }
           if (!service) return fail('Chức năng tài khoản đang tạm gián đoạn.', 503);
           const user = await service.readSession(request);
           if (!user) return fail('Hãy đăng nhập để lưu mục tiêu vào tài khoản.', 401);
-          return json(await service.saveTarget(user, target, targetDate));
+          return json(await service.saveTarget(user, target, targetDate, dailyStudyMinutes));
         }
         if (!service) return fail('Chức năng tài khoản đang tạm gián đoạn.', 503);
         const input = data as Record<string, unknown>;

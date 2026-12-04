@@ -533,14 +533,17 @@ export function createAccounts({
       return { user: userFrom(account.data), ...(history?.data ?? emptyHistory()), ...selfEmail(account.data) };
     },
 
-    async saveTarget(user: AccountUser, target: VstepTarget | null, targetDate?: string | null): Promise<AccountState> {
+    async saveTarget(user: AccountUser, target: VstepTarget | null | undefined, targetDate?: string | null, dailyStudyMinutes?: number): Promise<AccountState> {
       const path = historyPath(userFrom(user).id);
       for (let n = 0; n < writeRetries; n++) {
         const existing = await read<SyncHistory>(path);
         const current = existing?.data ?? emptyHistory();
-        const nextDate = target && targetDate !== null ? targetDate ?? current.targetDate : undefined;
-        const update: SyncHistory = { ...current, target: target ?? undefined, targetDate: nextDate };
-        const unchanged = current.target === update.target && current.targetDate === nextDate;
+        const update: SyncHistory = {
+          ...current,
+          ...(target !== undefined && { target: target ?? undefined, targetDate: target && targetDate !== null ? targetDate ?? current.targetDate : undefined }),
+          dailyStudyMinutes: dailyStudyMinutes ?? current.dailyStudyMinutes,
+        };
+        const unchanged = current.target === update.target && current.targetDate === update.targetDate && current.dailyStudyMinutes === update.dailyStudyMinutes;
         if (unchanged || await storage.write(path, JSON.stringify(update), { ifMatch: existing?.etag })) {
           const account = (await read<StoredAccount>(accountPath(user.username)))?.data;
           return { user, ...update, ...(account?.id === user.id && selfEmail(account)) };
