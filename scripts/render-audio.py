@@ -50,7 +50,7 @@ def main():
             audio.extend(chunk.audio_int16_bytes + pause for chunk in voice.synthesize(line, syn_config=synthesis))
         subprocess.run(
             ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(config.sample_rate),
-             "-ac", "1", "-i", "pipe:0", "-c:a", "libmp3lame", "-b:a", "32k", str(temp_path)],
+             "-ac", "1", "-i", "pipe:0", "-af", "atempo=0.70", "-c:a", "libmp3lame", "-b:a", "32k", str(temp_path)],
             input=b"".join(audio), check=True,
         )
         temp_path.replace(path)

@@ -45,7 +45,7 @@ test('returns 40 available exams and all four practice formats', async () => {
         const questions = exercise.groups.flatMap((group) => {
           if (exercise.skill === 'listening') {
             assert.equal(group.text, '');
-            assert.match(group.audio ?? '', /^\/audio\//);
+            assert.equal(group.audio, `/audio/${group.id}.mp3?v=2`);
           } else {
             assert.ok(group.text.trim().length > 0);
           }

@@ -4,6 +4,7 @@ import type { ExamDraft } from '../content/admin-exams.ts';
 import { fullExamIdPattern, skills, type ExamSkill, type ExamSummary, type Grade, type ObjectiveSkill, type OpenSkill, type PronunciationReview, type Skill, type SpeechMetrics } from '../content/types.ts';
 import { evaluateOpen, studySuggestion } from '../server/feedback.ts';
 import { isAccountOriginAllowed, readSession, saveAccountAttempt } from '../server/accounts.ts';
+import { builtInAudioPath } from '../server/exam-media.ts';
 import { configuredExamStore, type ExamStore } from '../server/exam-store.ts';
 
 const minutes: Record<Skill, number> = { listening: 40, reading: 60, writing: 60, speaking: 12 };
@@ -64,7 +65,7 @@ function publicExam(resolved: ResolvedExam, skill: Skill): ExamSkill {
     return {
       exam, skill, minutes: minutes[skill],
       groups: groups.map(({ id, title, text, questions, audio }) => ({
-        id, title, text: skill === 'reading' ? text : '', audio: skill === 'listening' ? audio ?? `/audio/${id}.mp3` : undefined,
+        id, title, text: skill === 'reading' ? text : '', audio: skill === 'listening' ? audio ?? builtInAudioPath(id) : undefined,
         questions: questions.map(({ id, prompt, options, tag }) => ({ id, prompt, options, tag })),
       })),
     };
