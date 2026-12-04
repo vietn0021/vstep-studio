@@ -1,7 +1,8 @@
 import { BookOpen, Clock3, FileQuestion, History, RefreshCw } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { completedFullExams, recentAccountAttempts, type AccountProgress, type AccountState, type FullExamSummary } from '../content/account';
+import { completedFullExams, recentAccountAttempts, type AccountProgress, type AccountState, type FullExamSummary, type VstepGoal } from '../content/account';
+import { calendarDay } from '../content/calendar';
 import { fullExamIdPattern, isVstepTarget, skills, type AccountGradeSync, type ExamSummary, type Grade, type Skill, type StudyMode, type VstepTarget } from '../content/types';
 import AccountPanel from './AccountPanel';
 import AdminPanel from './AdminPanel';
@@ -54,13 +55,19 @@ function App() {
   const [guestProgress, setGuestProgress] = useState(() => fromStorage<AccountProgress[]>(progressKey, []));
   const [guestFullExams, setGuestFullExams] = useState(() => fromStorage<FullExamSummary[]>(guestFullExamsKey, []));
   const [account, setAccount] = useState<AccountState>();
-  const [guestTarget, setGuestTarget] = useState(() => {
+  const [guestGoal, setGuestGoal] = useState<VstepGoal>(() => {
     const saved = fromStorage<unknown>(guestTargetKey, null);
-    return isVstepTarget(saved) ? saved : undefined;
+    if (isVstepTarget(saved)) return { target: saved };
+    if (saved && typeof saved === 'object' && 'target' in saved && isVstepTarget(saved.target)) {
+      const date = 'targetDate' in saved ? saved.targetDate : undefined;
+      return { target: saved.target, targetDate: typeof date === 'string' && calendarDay(date) !== undefined ? date : undefined };
+    }
+    return {};
   });
+  const savingTarget = useRef(false);
   const user = account?.user ?? null;
   const canManage = user?.role === 'admin' || user?.role === 'editor';
-  const target = user ? account?.target : guestTarget;
+  const { target, targetDate } = (user ? account : guestGoal) ?? {};
   const fullExamKey = `vstep.full-current.${user?.id ?? 'guest'}`;
   const [pending, setPending] = useState<{ key: string; exam: FullExamPointer | null }>();
   const pendingExam = pending?.key === fullExamKey ? pending.exam : fromStorage<FullExamPointer | null>(fullExamKey, null);
@@ -150,13 +157,20 @@ function App() {
     setPending((current) => current?.key === fullExamKey && current.exam?.id === id ? { key: fullExamKey, exam: null } : current);
   }, [fullExamKey]);
 
-  async function changeTarget(target: VstepTarget | null) {
-    if (user) {
-      const updated = await accountRequest({ action: 'set-target', target });
-      setAccount((current) => current?.user?.id === user.id ? { ...current, target: updated.target } : current);
-    } else {
-      if (!toStorage(guestTargetKey, target)) throw new Error('Trình duyệt chưa lưu được mục tiêu.');
-      setGuestTarget(target ?? undefined);
+  async function changeTarget(target: VstepTarget | null, targetDate?: string | null) {
+    if (savingTarget.current) throw new Error('Đang lưu mục tiêu. Vui lòng thử lại sau.');
+    savingTarget.current = true;
+    try {
+      if (user) {
+        const updated = await accountRequest({ action: 'set-target', target, targetDate });
+        setAccount((current) => current?.user?.id === user.id ? { ...current, target: updated.target, targetDate: updated.targetDate } : current);
+      } else {
+        const goal = target ? { target, targetDate: targetDate === null ? undefined : targetDate ?? guestGoal.targetDate } : {};
+        if (!toStorage(guestTargetKey, goal)) throw new Error('Trình duyệt chưa lưu được mục tiêu.');
+        setGuestGoal(goal);
+      }
+    } finally {
+      savingTarget.current = false;
     }
   }
 
@@ -237,7 +251,7 @@ function App() {
     const direct = directExam?.id === route.examId ? directExam : undefined;
     const exam = listedExam ?? direct?.exam;
     child = account && exam ? <FullExam key={`${user?.id ?? 'guest'}/${fullExamId}`} exam={exam} fullExamId={fullExamId} history={history} userId={user?.id}
-      target={target} onTargetChange={changeTarget} onPractice={(skill) => start(exam.id, skill)}
+      target={target} targetDate={targetDate} onTargetChange={changeTarget} onPractice={(skill) => start(exam.id, skill)}
       onSubmit={(skill, grade, sync) => saveGrade(exam.id, skill, grade, sync, fullExamId)}
       onExit={() => navigate('exams')} onRestart={() => startFull(exam.id)} onComplete={completeFull} />
       : <div className="work-panel work-empty" role="status">{direct?.error ?? 'Đang tải bài thi…'}</div>;
@@ -266,7 +280,7 @@ function App() {
     : user && canManage ? <AdminPanel key={user.id} user={user} onCatalogChange={() => setCatalogRequest((value) => value + 1)} />
       : <section className="work-panel work-empty"><h1>Quản trị VSTEP</h1><p>{user ? 'Tài khoản này chưa có quyền quản trị.' : 'Đăng nhập bằng tài khoản quản trị hoặc biên tập viên.'}</p>
         <button className="work-button" type="button" onClick={() => go(user ? 'home' : 'account/login/admin')}>{user ? 'Về trang chủ' : 'Đăng nhập'}</button></section>;
-  if (route.view === 'plan') child = account ? <Roadmap key={user?.id ?? 'guest'} target={target} onTargetChange={changeTarget} history={history}
+  if (route.view === 'plan') child = account ? <Roadmap key={user?.id ?? 'guest'} target={target} targetDate={targetDate} onTargetChange={changeTarget} history={history}
     saved={user ? account.fullExams : guestFullExams} progress={progress} catalog={catalog} hasPending={Boolean(pendingExam)}
     selectedDay={planSelection?.profile === (user?.id ?? 'guest') ? planSelection.day : undefined} onDayChange={(day) => setPlanSelection({ profile: user?.id ?? 'guest', day })}
     onPractice={(examId, skill) => start(examId, skill, 'practice', true)}
@@ -277,7 +291,7 @@ function App() {
     child = <section className="work-stack" aria-labelledby="history-title">
       <header className="work-heading"><div className="work-heading-icon"><History size={23} /></div><div><h1 id="history-title">Kết quả luyện tập</h1><p>{user ? `Lịch sử của ${user.username} được đồng bộ theo tài khoản.` : 'Lịch sử khách lưu trên trình duyệt này.'}</p></div></header>
       {account && !user && <div className="work-panel work-review-head"><p>Đăng nhập để lưu các bài làm tiếp theo trên tài khoản.</p><button className="work-button work-secondary" onClick={() => go('account/login')}>Đăng nhập</button></div>}
-      {account && <ExamProgress key={user?.id ?? 'guest'} history={history} saved={user ? account.fullExams : guestFullExams} target={target} onTargetChange={changeTarget} onOpen={openFull} />}
+      {account && <ExamProgress key={user?.id ?? 'guest'} history={history} saved={user ? account.fullExams : guestFullExams} target={target} targetDate={targetDate} onTargetChange={changeTarget} onOpen={openFull} />}
       {!account ? <div className="work-panel work-empty" role="status">Đang tải lịch sử…</div> : history.length ? <div className="work-panel work-history">{history.map((entry, index) => {
         const title = catalog.find((exam) => exam.id === entry.examId)?.title ?? `Đề ${String(entry.examId).padStart(2, '0')}`;
         if (entry.fullExamId) {
@@ -307,7 +321,7 @@ function App() {
   }
   if (!catalog.length && (route.view === 'home' || route.view === 'exams')) return <main className="work-startup" role="status">Đang tải ngân hàng đề…</main>;
 
-  return <Dashboard view={route.view} onNavigate={navigate} examCatalog={catalog} history={account ? progress : []} username={user?.username} canManage={canManage} activeMode={mode} onAccount={(mode) => go(`account/${mode}`)} onStart={start} onRotate={rotate} target={target} onTargetChange={account ? changeTarget : undefined}
+  return <Dashboard view={route.view} onNavigate={navigate} examCatalog={catalog} history={account ? progress : []} username={user?.username} canManage={canManage} activeMode={mode} onAccount={(mode) => go(`account/${mode}`)} onStart={start} onRotate={rotate} target={target} targetDate={targetDate} onTargetChange={account ? changeTarget : undefined}
     onStartFull={account ? startFull : undefined} onRotateFull={rotateFull} onResumeFull={account && pendingExam ? () => openFull(pendingExam.examId, pendingExam.id) : undefined}>
     {child}
     {(route.view === 'practice' || route.view === 'full-exam') && saveStatus && <p className="work-error" role="alert">{saveStatus}</p>}

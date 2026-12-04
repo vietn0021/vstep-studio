@@ -3,6 +3,7 @@ import {
   AccountError, clearAccountSessionCookie, configuredAccounts, isAccountOriginAllowed, type AccountService,
 } from '../server/accounts.ts';
 import { isVstepTarget } from '../content/types.ts';
+import { calendarDay, vietnamDay } from '../content/calendar.ts';
 import { configuredAccountMailer } from '../server/account-mail.ts';
 
 const noStore = { 'Cache-Control': 'no-store' };
@@ -42,10 +43,17 @@ export function createAccountHandler(serviceFor: () => AccountService | undefine
         if (data.action === 'set-target') {
           const target = 'target' in data ? data.target : undefined;
           if (target !== null && !isVstepTarget(target)) return fail('Chọn mục tiêu B1, B2 hoặc C1.', 400);
+          const targetDate = 'targetDate' in data ? data.targetDate : undefined;
+          if (targetDate !== undefined && targetDate !== null) {
+            if (typeof targetDate !== 'string' || !target) return fail('Chọn bậc và ngày mục tiêu hợp lệ.', 400);
+            const day = calendarDay(targetDate);
+            if (day === undefined) return fail('Ngày mục tiêu không hợp lệ.', 400);
+            if (day < vietnamDay(Date.now())) return fail('Ngày mục tiêu phải từ hôm nay trở đi.', 400);
+          }
           if (!service) return fail('Chức năng tài khoản đang tạm gián đoạn.', 503);
           const user = await service.readSession(request);
           if (!user) return fail('Hãy đăng nhập để lưu mục tiêu vào tài khoản.', 401);
-          return json(await service.saveTarget(user, target));
+          return json(await service.saveTarget(user, target, targetDate));
         }
         if (!service) return fail('Chức năng tài khoản đang tạm gián đoạn.', 503);
         const input = data as Record<string, unknown>;

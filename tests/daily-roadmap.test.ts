@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { FullExamSummary } from '../content/account';
+import { calendarDay, vietnamDay } from '../content/calendar';
 import { skills, type VstepTarget } from '../content/types';
-import { buildRoadmap, vietnamDay } from '../src/daily-roadmap';
+import { buildRoadmap } from '../src/daily-roadmap';
 
 const date = '2026-12-03T03:00:00Z';
 const today = vietnamDay(Date.parse(date));
@@ -50,4 +51,13 @@ test('offers a balanced week without exam scores and uses the date in Vietnam', 
   assert.ok(plan.days.some(({ day }) => day === today));
   assert.equal(vietnamDay(Date.parse('2026-12-02T16:59:00Z')), today - 1);
   assert.equal(vietnamDay(Date.parse('2026-12-02T17:00:00Z')), today);
+});
+
+test('keeps lessons through the active deadline and resumes weekly practice after it passes', () => {
+  const runs = [run(1, [3, 4, 5, 6])];
+  assert.deepEqual(buildRoadmap(catalog, runs, 'B1', today, today + 1).days.map(({ day }) => day), [today, today + 1]);
+  assert.deepEqual(buildRoadmap(catalog, runs, 'B1', today, today).days.map(({ day }) => day), [today]);
+  assert.equal(buildRoadmap(catalog, runs, 'B1', today, today - 1).days.length, 7);
+  assert.equal(calendarDay('2026-12-26')! - today, 23);
+  assert.equal(calendarDay('2026-02-29'), undefined);
 });

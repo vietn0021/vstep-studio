@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createAccountHandler } from '../api/account.ts';
 import type { AccountState } from '../content/account.ts';
+import { calendarDate, vietnamDay } from '../content/calendar.ts';
 import type { Grade, Skill } from '../content/types.ts';
 import { createAccounts, type AccountStorage } from '../server/accounts.ts';
 
@@ -182,27 +183,46 @@ test('preserves a completed run for the signed-in chart after its detailed grade
   assert.equal((await state(await handler.fetch(get()))).fullExams, undefined);
 });
 
-test('syncs a private target and preserves it across history updates', async () => {
+test('syncs a private target and deadline across sessions and concurrent history updates', async () => {
   const { handler, service } = fixture();
   const signup = await handler.fetch(post('register', 'goal_learner'));
   const cookie = cookieFrom(signup);
   const url = get(cookie).url;
-  const change = (target: unknown, session = '') => handler.fetch(new Request(url, {
+  const change = (target: unknown, session = '', targetDate?: unknown) => handler.fetch(new Request(url, {
     method: 'POST', headers: { 'Content-Type': 'application/json', Origin: new URL(url).origin, Cookie: session },
-    body: JSON.stringify({ action: 'set-target', target }),
+    body: JSON.stringify({ action: 'set-target', target, targetDate }),
   }));
+  const today = vietnamDay(Date.now());
+  const date = (day: number) => calendarDate(day).toISOString().slice(0, 10);
+  const deadline = date(today + 22);
   assert.equal((await change('B2')).status, 401);
   assert.equal((await change('A2', cookie)).status, 400);
-  assert.equal((await state(await change('B2', cookie))).target, 'B2');
+  const legacy = await state(await change('B2', cookie));
+  assert.equal(legacy.target, 'B2');
+  assert.equal(legacy.targetDate, undefined);
+  for (const invalid of [123, '12/26/2026', '2099-02-29', date(today - 1)]) {
+    assert.equal((await change('B2', cookie, invalid)).status, 400);
+  }
+  assert.equal((await change(null, cookie, deadline)).status, 400);
+  assert.equal((await state(await change('B2', cookie, deadline))).targetDate, deadline);
   const user = await service.readSession(get(cookie));
   assert.ok(user);
   await Promise.all([change('C1', cookie), service.saveAttempt(user, { examId: 1, skill: 'reading', grade })]);
   const secondSession = cookieFrom(await handler.fetch(post('login', 'goal_learner')));
   const profile = await state(await handler.fetch(get(secondSession)));
   assert.equal(profile.target, 'C1');
+  assert.equal(profile.targetDate, deadline);
   assert.equal(profile.history.length, 1);
-  assert.equal((await state(await handler.fetch(get()))).target, undefined);
-  assert.equal((await state(await change(null, secondSession))).target, undefined);
+  const guest = await state(await handler.fetch(get()));
+  assert.equal(guest.target, undefined);
+  assert.equal(guest.targetDate, undefined);
+  const cleared = await state(await change('C1', secondSession, null));
+  assert.equal(cleared.target, 'C1');
+  assert.equal(cleared.targetDate, undefined);
+  assert.equal((await state(await change('C1', cookie, date(today)))).targetDate, date(today));
+  const reset = await state(await change(null, secondSession));
+  assert.equal(reset.target, undefined);
+  assert.equal(reset.targetDate, undefined);
   assert.equal((await state(await handler.fetch(get(cookie)))).history.length, 1);
 });
 

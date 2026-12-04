@@ -1,9 +1,10 @@
 import { ArrowRight, BookOpen, CalendarDays, Check, Clock3, Route } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { completedFullExams, type AccountAttempt, type AccountProgress, type FullExamSummary } from '../content/account';
+import { calendarDate, calendarDay, vietnamDay } from '../content/calendar';
 import type { ExamSummary, Skill } from '../content/types';
 import TargetPicker, { type TargetProps } from './TargetPicker';
-import { buildRoadmap, roadmapDate, vietnamDay } from './daily-roadmap';
+import { buildRoadmap } from './daily-roadmap';
 import { studyDrill } from './study-plan';
 import { formatScore, skillNames } from './study';
 import './roadmap.css';
@@ -25,7 +26,7 @@ type Props = TargetProps & {
   onMock: (examId: number) => void;
 };
 
-export default function Roadmap({ target, onTargetChange, history, saved, progress, catalog, hasPending, selectedDay, onDayChange, onPractice, onReview, onMock }: Props) {
+export default function Roadmap({ target, targetDate, onTargetChange, history, saved, progress, catalog, hasPending, selectedDay, onDayChange, onPractice, onReview, onMock }: Props) {
   const [today, setToday] = useState(() => vietnamDay(Date.now()));
   useEffect(() => {
     const timer = window.setInterval(() => setToday(vietnamDay(Date.now())), 30_000);
@@ -35,12 +36,12 @@ export default function Roadmap({ target, onTargetChange, history, saved, progre
   const header = <header className="work-heading"><span className="work-heading-icon"><Route size={24} aria-hidden="true" /></span>
     <div><h1>Lộ trình ôn VSTEP</h1><p>Bài luyện hằng ngày theo điểm thi trọn bộ và mục tiêu của bạn.</p></div>
   </header>;
-  const picker = <TargetPicker target={target} onTargetChange={onTargetChange} />;
+  const picker = <TargetPicker target={target} targetDate={targetDate} onTargetChange={onTargetChange} />;
   if (!target) return <div className="work-stack">{header}<section className="work-panel work-stack" aria-label="Chọn mục tiêu ôn tập">
     {picker}<p className="work-muted">Chọn B1, B2 hoặc C1 để xem bài luyện cho từng ngày.</p>
   </section></div>;
 
-  const plan = buildRoadmap(catalog, completedFullExams(history, saved), target, today);
+  const plan = buildRoadmap(catalog, completedFullExams(history, saved), target, today, targetDate ? calendarDay(targetDate) : undefined);
   const { days, latest, comparison, nextMock, recent, ranking, balanced } = plan;
   const session = days.find(({ day }) => day === selectedDay) ?? days.find(({ day }) => day === today);
   if (!session || !nextMock) return <div className="work-stack">{header}<p className="work-panel work-empty" role="status">Đang tải bài luyện…</p></div>;
@@ -73,20 +74,20 @@ export default function Roadmap({ target, onTargetChange, history, saved, progre
     </section>
 
     <section className="work-panel work-stack work-roadmap-week" aria-labelledby="roadmap-week-title">
-      <header className="work-review-head"><h2 id="roadmap-week-title"><CalendarDays size={20} aria-hidden="true" /> Lịch ôn 7 ngày</h2>
-        <span className="work-muted">{days.filter(finished).length}/7 bài đã nộp</span>
+      <header className="work-review-head"><h2 id="roadmap-week-title"><CalendarDays size={20} aria-hidden="true" /> {days.length === 7 ? 'Lịch ôn 7 ngày' : 'Lịch ôn tới hạn mục tiêu'}</h2>
+        <span className="work-muted">{days.filter(finished).length}/{days.length} bài đã nộp</span>
       </header>
       <div className="work-roadmap-days" role="group" aria-label="Chọn ngày học">{days.map((day) => <button key={day.day} type="button" aria-pressed={day.day === session.day}
-        aria-label={`${day.day === today ? 'Hôm nay, ' : ''}${longDate.format(roadmapDate(day.day))}, ${skillNames[day.skill]}${finished(day) ? ', đã nộp' : ''}`}
+        aria-label={`${day.day === today ? 'Hôm nay, ' : ''}${longDate.format(calendarDate(day.day))}, ${skillNames[day.skill]}${finished(day) ? ', đã nộp' : ''}`}
         onClick={() => onDayChange(day.day)}>
-        <span>{day.day === today ? 'Hôm nay' : shortDate.format(roadmapDate(day.day))}</span><strong>{skillNames[day.skill]}</strong>
+        <span>{day.day === today ? 'Hôm nay' : shortDate.format(calendarDate(day.day))}</span><strong>{skillNames[day.skill]}</strong>
         {finished(day) && <Check size={14} className="work-roadmap-check" aria-hidden="true" />}
       </button>)}</div>
       <article className="work-roadmap-task" aria-labelledby="roadmap-task-title">
         <div className="work-roadmap-meta">
           <span className="work-tag">{skillNames[session.skill]}</span>
           <span><Clock3 size={16} aria-hidden="true" /> Khoảng {session.minutes} phút</span>
-          <time dateTime={roadmapDate(session.day).toISOString().slice(0, 10)}>{longDate.format(roadmapDate(session.day))}</time>
+          <time dateTime={calendarDate(session.day).toISOString().slice(0, 10)}>{longDate.format(calendarDate(session.day))}</time>
         </div>
         <h3 id="roadmap-task-title">{session.title}</h3>
         <p className="work-roadmap-exam">Đề {examNumber(session.exam.id)} · {session.exam.title}</p>

@@ -7,7 +7,8 @@ export type AdminAccount = { id: string; username: string; role: AccountRole; ow
 export type AccountProgress = { examId: number; skill: Skill; score: number; date: string };
 export type AccountAttempt = AccountProgress & { id: string; grade: Grade; mode?: 'practice' | 'exam'; fullExamId?: string };
 export type FullExamSummary = { examId: number; fullExamId: string; date: string; scores: { skill: Skill; score: number }[] };
-export type AccountState = { user: AccountUser | null; history: AccountAttempt[]; progress: AccountProgress[]; target?: VstepTarget; fullExams?: FullExamSummary[]; email?: string; emailVerified?: boolean };
+export type VstepGoal = { target?: VstepTarget; targetDate?: string };
+export type AccountState = VstepGoal & { user: AccountUser | null; history: AccountAttempt[]; progress: AccountProgress[]; fullExams?: FullExamSummary[]; email?: string; emailVerified?: boolean };
 
 export type AccountMailKind = 'verify-email' | 'reset-password';
 export type SendAccountMail = (kind: AccountMailKind, email: string, token: string) => Promise<void>;
@@ -15,7 +16,7 @@ export type AccountAction =
   | { action: 'login'; username: string; password: string }
   | { action: 'register'; username: string; password: string; email?: string }
   | { action: 'logout' }
-  | { action: 'set-target'; target: VstepTarget | null }
+  | { action: 'set-target'; target: VstepTarget | null; targetDate?: string | null }
   | { action: 'change-password'; currentPassword: string; newPassword: string }
   | { action: 'send-verification'; email: string; currentPassword: string }
   | { action: 'verify-email'; token: string }

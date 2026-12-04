@@ -1,18 +1,9 @@
 import type { FullExamSummary } from '../content/account';
+import { calendarDay, vietnamDay } from '../content/calendar';
 import { skills, type ExamSummary, type Skill, type VstepTarget } from '../content/types';
 import { compareVstepTarget, fullExamResult } from './vstep-score';
 
-const dayMs = 86_400_000;
-const calendar = new Intl.DateTimeFormat('en', { timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: 'numeric', day: 'numeric' });
-const monday = Date.UTC(2024, 0, 1) / dayMs;
-
-export function vietnamDay(timestamp: number) {
-  const parts = calendar.formatToParts(timestamp);
-  const part = (key: string) => Number(parts.find(({ type }) => type === key)?.value);
-  return Date.UTC(part('year'), part('month') - 1, part('day')) / dayMs;
-}
-
-export const roadmapDate = (day: number) => new Date(day * dayMs);
+const monday = calendarDay('2024-01-01')!;
 
 type Exercise = { title: string; task: string; minutes: number };
 const exercises: Record<VstepTarget, Record<Skill, Exercise>> = {
@@ -36,7 +27,7 @@ const exercises: Record<VstepTarget, Record<Skill, Exercise>> = {
   },
 };
 
-export function buildRoadmap(catalog: ExamSummary[], runs: FullExamSummary[], target: VstepTarget, today: number) {
+export function buildRoadmap(catalog: ExamSummary[], runs: FullExamSummary[], target: VstepTarget, today: number, targetDay?: number) {
   const recent = runs.flatMap((run) => {
     const result = fullExamResult(run.scores);
     return result ? [{ run, result }] : [];
@@ -60,7 +51,8 @@ export function buildRoadmap(catalog: ExamSummary[], runs: FullExamSummary[], ta
   });
   const fresh = catalog.filter(({ id }) => !tested.has(id));
   const bank = fresh.length >= 7 ? fresh : [...catalog].sort((a, b) => (tested.get(a.id) ?? 0) - (tested.get(b.id) ?? 0));
-  const days = bank.length ? pattern.map((rank, index) => {
+  const scheduled = targetDay !== undefined && targetDay >= today ? pattern.slice(0, targetDay - firstDay + 1) : pattern;
+  const days = bank.length ? scheduled.map((rank, index) => {
     const skill = priorities[(rank + (balanced ? cycle : 0)) % skills.length];
     const exam = bank[(cycle * 7 + index) % bank.length];
     return { day: firstDay + index, skill, exam, ...exercises[target][skill] };

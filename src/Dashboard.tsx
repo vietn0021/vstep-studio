@@ -125,7 +125,7 @@ const grammarNotes = [
 const examNumber = (id: number) => String(id).padStart(2, '0');
 const normalize = (value: string) => value.trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').replaceAll('đ', 'd');
 
-export default function Dashboard({ view, onNavigate, examCatalog, onStart, onRotate, onStartFull, onRotateFull, onResumeFull, onAccount, username, canManage, activeMode, history, target, onTargetChange, children }: DashboardProps) {
+export default function Dashboard({ view, onNavigate, examCatalog, onStart, onRotate, onStartFull, onRotateFull, onResumeFull, onAccount, username, canManage, activeMode, history, target, targetDate, onTargetChange, children }: DashboardProps) {
   const [query, setQuery] = useState('');
   const [selectedSkill, setSelectedSkill] = useState<DashboardSkill | 'all'>('all');
   const [level, setLevel] = useState('all');
@@ -242,7 +242,7 @@ export default function Dashboard({ view, onNavigate, examCatalog, onStart, onRo
             <button type="button" className="vs-filter" aria-pressed={mode === 'full'} onClick={() => setMode('full')}><GraduationCap size={17} aria-hidden="true" /> Thi thử trọn bộ</button>
           </div>
           <p className="vs-mode-description">{mode === 'full' ? 'Thi liên tiếp Nghe, Đọc, Viết và Nói trong cùng một đề. Nhận điểm tổng và bậc VSTEP sau khi nộp đủ bốn kỹ năng.' : mode === 'exam' ? 'Làm bài tính giờ theo từng kỹ năng. Phần Nghe phát liền từng phần, mỗi phần một lượt.' : 'Làm theo tốc độ của bạn, nghe lại từng đoạn và xem gợi ý khi cần.'}</p>
-          {mode === 'full' && <TargetPicker target={target} onTargetChange={onTargetChange} />}
+          {mode === 'full' && <TargetPicker target={target} targetDate={targetDate} onTargetChange={onTargetChange} />}
           <div className="vs-filter-row">
             <div className="vs-search-field">
               <label htmlFor={searchId}>Tìm bộ đề</label>

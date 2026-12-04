@@ -23,7 +23,7 @@ type Props = TargetProps & {
   onComplete: (id: string) => void;
 };
 
-export default function FullExam({ exam, fullExamId, userId, history, target, onTargetChange, onSubmit, onExit, onRestart, onPractice, onComplete }: Props) {
+export default function FullExam({ exam, fullExamId, userId, history, target, targetDate, onTargetChange, onSubmit, onExit, onRestart, onPractice, onComplete }: Props) {
   const [submitted, setSubmitted] = useState<AccountAttempt[]>([]);
   const [recordings, setRecordings] = useState<Partial<Record<Skill, Record<string, Blob>>>>({});
   const [review, setReview] = useState<{ skill: Skill; focusId?: string }>();
@@ -78,7 +78,7 @@ export default function FullExam({ exam, fullExamId, userId, history, target, on
       <section className="work-panel work-stack work-target-review" aria-labelledby="target-review-title">
         <div className="work-review-head">
           <h2 id="target-review-title"><Lightbulb size={22} /> Mục tiêu và bài ôn</h2>
-          <TargetPicker target={target} onTargetChange={onTargetChange} />
+          <TargetPicker target={target} targetDate={targetDate} onTargetChange={onTargetChange} />
         </div>
         <div className="work-target-facts" aria-live="polite">
           <div><strong>{comparison.missing === undefined ? 'Chọn mục tiêu để so điểm' : comparison.missing > 0 ? `Còn thiếu ${formatScore(comparison.missing)} điểm tổng` : `Đã đạt mục tiêu ${target}`}</strong>

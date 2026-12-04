@@ -63,7 +63,7 @@ function ScoreLine({ scores, selected, color }: { scores: number[]; selected: nu
 
 type Props = TargetProps & { history: AccountAttempt[]; saved?: FullExamSummary[]; onOpen: (examId: number, id: string) => void };
 
-export default function ExamProgress({ history, saved, target, onTargetChange, onOpen }: Props) {
+export default function ExamProgress({ history, saved, target, targetDate, onTargetChange, onOpen }: Props) {
   const [active, setActive] = useState<Series>('overall');
   const [selected, setSelected] = useState('');
   const runs = completedFullExams(history, saved).reverse().flatMap((run) => {
@@ -76,7 +76,7 @@ export default function ExamProgress({ history, saved, target, onTargetChange, o
     <div className="work-progress-heading"><span className="work-heading-icon"><ChartNoAxesCombined size={22} aria-hidden="true" /></span>
       <div><h2 id="exam-progress-title">Tiến độ thi trọn bộ</h2>{latest && <p className="work-muted">{runs.length} lần thi đã hoàn thành · Thang điểm 10</p>}</div>
     </div>
-    <TargetPicker target={target} onTargetChange={onTargetChange} />
+    <TargetPicker target={target} targetDate={targetDate} onTargetChange={onTargetChange} />
   </header>;
   if (!latest) return <section className="work-panel work-stack work-progress" aria-labelledby="exam-progress-title">{header}
     <p className="work-muted">Sau khi nộp đủ Nghe, Đọc, Viết và Nói trong một lần thi trọn bộ, bạn sẽ thấy điểm và khoảng cách đến mục tiêu ở đây.</p>
