@@ -1,12 +1,14 @@
 # VSTEP Studio
 
-Website ôn thi VSTEP 3–5 với 40 bộ đề bốn kỹ năng. Chọn **Luyện tập** để làm theo tốc độ của bạn hoặc **Thi thử** để bật đồng hồ. **Thi thử trọn bộ** đưa bạn qua Nghe, Đọc, Viết và Nói theo thứ tự rồi hiển thị kết quả chung và bậc quy đổi tham khảo. Trong thi thử Nghe, các đoạn trong mỗi phần tự phát theo thứ tự trong một lượt. Chọn **Đề luân phiên** để ưu tiên đề chưa làm.
+Website ôn thi VSTEP 3–5 với 40 bộ đề bốn kỹ năng. Chọn **Luyện tập** để làm theo tốc độ của bạn hoặc **Thi thử** để bật đồng hồ. **Thi thử trọn bộ** đưa bạn qua Nghe, Đọc, Viết và Nói theo thứ tự rồi hiển thị kết quả chung và bậc quy đổi tham khảo. Trong thi thử Nghe, các đoạn trong mỗi phần tự phát theo thứ tự trong một lượt. Trình phát hiển thị đoạn đang nghe và nhóm câu tương ứng. Chọn **Đề luân phiên** để ưu tiên đề chưa làm.
 
 React và Vite chạy giao diện. Vercel Function `/api/study` cấp đề và chấm bài, còn `/api/account` xử lý tài khoản. Đăng ký bằng tên người dùng và mật khẩu. Vercel Blob riêng tư lưu 40 kết quả gần nhất và tiến độ theo tài khoản. Lịch sử của khách, bản nháp và tệp cá nhân lưu trong trình duyệt. Kho tài liệu hỗ trợ tải tệp từ máy, liên kết tệp và mục lục của bản PDF mẫu.
 
 Mục **Lịch sử luyện tập** hiển thị biểu đồ điểm tổng và từng kỹ năng, mức thay đổi so với lần thi trọn bộ liền trước và số điểm tổng còn thiếu để đạt mục tiêu. Biểu đồ giữ điểm của 100 lần thi trọn bộ gần nhất. Các lần thi trước khi có biểu đồ xuất hiện nếu lịch sử chi tiết vẫn còn đủ bốn kỹ năng.
 
 Mục **Lộ trình ôn** chia số phút bạn có mỗi ngày cho một kỹ năng chính và một kỹ năng phụ. Lịch dùng mục tiêu B1, B2 hoặc C1, số ngày còn lại và điểm của tối đa 3 lần thi trọn bộ gần nhất, với trọng số cao hơn cho bài mới. Cả hai bài đều mở từ ngân hàng đề. Thời gian ôn được lưu theo tài khoản hoặc trên trình duyệt của khách.
+
+Phần **Ước tính đạt mục tiêu** dùng xu hướng điểm thi trọn bộ và quỹ ôn trước hạn. Với đủ dữ liệu, phần này ước tính điểm nếu giữ nhịp và gợi ý tăng số phút ôn khi cần. Kịch bản giả sử thời lượng đã ôn gần với số phút hiện tại. Khi điểm chững lại, phần này đề xuất thử thêm một buổi luyện ngắn mỗi ngày rồi đo lại bằng đề trọn bộ.
 
 ## Quản trị
 

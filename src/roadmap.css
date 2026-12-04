@@ -5,6 +5,12 @@
 .work-roadmap-budget label { color: var(--vs-green-dark); font-weight: 800; }
 .work-roadmap-budget .work-input { width: 82px; }
 .work-roadmap-budget .work-error { flex-basis: 100%; }
+.work-roadmap-estimate .work-roadmap-estimate-status { margin: 0; font-weight: 800; color: var(--vs-green-dark); }
+.work-roadmap-estimate-status[data-risk=true] { color: #8a4a15; }
+.work-roadmap-estimate-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)); gap: 8px; margin: 0; }
+.work-roadmap-estimate-facts > div { padding: 9px 12px; border: 1px solid var(--vs-line); border-radius: 10px; background: var(--vs-paper); }
+.work-roadmap-estimate-facts dt { color: var(--vs-muted); font-size: .85rem; }
+.work-roadmap-estimate-facts dd { margin: 3px 0 0; color: var(--vs-green-dark); font-weight: 800; }
 .work-roadmap-ranking { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .work-roadmap-ranking div { padding: 8px 12px; border: 1px solid var(--vs-line); border-radius: 10px; }
 .work-roadmap-ranking [data-priority=true] { background: var(--vs-tint); color: var(--vs-green-dark); }
@@ -29,5 +35,6 @@
 .work-roadmap-feedback h4 { margin: 0; font-size: .97rem; }
 @media (max-width: 530px) {
   .work-roadmap-ranking div { padding-inline: 7px; }
+  .work-roadmap-estimate-facts > :nth-child(3) { grid-column: 1 / -1; }
   .work-roadmap-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }

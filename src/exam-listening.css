@@ -31,6 +31,20 @@
 .work-exam-listening-details p { font-size: .9rem; }
 .work-exam-listening-details p[role="alert"] { color: #783815; }
 
+.work-exam-listening[data-active=true] {
+  position: sticky;
+  top: calc(var(--vs-header, 68px) + 6px);
+  z-index: 2;
+  padding: 9px 12px;
+  gap: 6px 12px;
+}
+
+.work-exam-listening[data-active=true] .work-exam-listening-icon { display: none; }
+.work-exam-listening[data-active=true] .work-exam-listening-details { flex-basis: 150px; }
+.work-exam-listening-jump { padding-inline: 9px; }
+.work-question[data-listening-question] { scroll-margin-top: calc(var(--vs-header, 68px) + 142px); }
+.work-question[data-listening-question]:focus-visible { outline: 2px solid var(--vs-green); outline-offset: 4px; }
+
 .work-exam-listening-details progress {
   width: min(170px, 100%);
   height: 7px;

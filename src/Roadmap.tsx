@@ -3,8 +3,10 @@ import { useEffect, useId, useState } from 'react';
 import { completedFullExams, dailyStudyBudget, isDailyStudyMinutes, type AccountAttempt, type AccountProgress, type FullExamSummary } from '../content/account';
 import { calendarDate, calendarDay, vietnamDay } from '../content/calendar';
 import type { ExamSummary, Skill } from '../content/types';
+import RoadmapEstimate from './RoadmapEstimate';
 import TargetPicker, { type TargetProps } from './TargetPicker';
 import { buildRoadmap, type RoadmapSession } from './daily-roadmap';
+import { estimateGoal } from './goal-estimate';
 import { studyDrill } from './study-plan';
 import { formatScore, skillNames } from './study';
 import './roadmap.css';
@@ -72,7 +74,9 @@ export default function Roadmap({ target, targetDate, dailyStudyMinutes, onTarge
     {picker}{budgetForm}<p className="work-muted">Chọn B1, B2 hoặc C1 để xem bài luyện cho từng ngày.</p>
   </section></div>;
 
-  const plan = buildRoadmap(catalog, completedFullExams(history, saved), target, today, targetDate ? calendarDay(targetDate) : undefined, budget);
+  const targetDay = targetDate ? calendarDay(targetDate) : undefined;
+  const completed = completedFullExams(history, saved);
+  const plan = buildRoadmap(catalog, completed, target, today, targetDay, budget);
   const { days, latest, comparison, nextMock, recent, ranking, balanced } = plan;
   const session = days.find(({ day }) => day === selectedDay) ?? days.find(({ day }) => day === today);
   if (!session || !nextMock) return <div className="work-stack">{header}<p className="work-panel work-empty" role="status">Đang tải bài luyện…</p></div>;
@@ -98,6 +102,9 @@ export default function Roadmap({ target, targetDate, dailyStudyMinutes, onTarge
         </div>)}</dl>
       </> : <div><h2>Ôn đều và làm bài đánh giá đầu vào</h2><p className="work-muted">Bạn có thể bắt đầu bài luyện bên dưới. Khi có điểm thi trọn bộ, lịch sẽ ưu tiên các kỹ năng còn yếu.</p></div>}
     </section>
+
+    <RoadmapEstimate target={target} targetDate={targetDate} budget={budget}
+      estimate={estimateGoal(completed, target, today, targetDay, budget)} priorities={balanced ? [] : ranking.slice(0, 2).map(({ skill }) => skill)} />
 
     <section className="work-panel work-stack work-roadmap-week" aria-labelledby="roadmap-week-title">
       <header className="work-review-head"><h2 id="roadmap-week-title"><CalendarDays size={20} aria-hidden="true" /> {days.length === 7 ? 'Lịch ôn 7 ngày' : 'Lịch ôn tới hạn mục tiêu'}</h2>

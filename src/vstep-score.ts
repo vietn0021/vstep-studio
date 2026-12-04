@@ -1,6 +1,6 @@
 import { skills, vstepTargets, type Skill, type VstepTarget } from '../content/types';
 
-const roundToHalf = (score: number) => Math.round(score * 2) / 2;
+export const roundToHalf = (score: number) => Math.round(score * 2) / 2;
 
 export const vstepBands = [
   { minimum: vstepTargets.C1, label: 'C1', range: '8,5–10' },

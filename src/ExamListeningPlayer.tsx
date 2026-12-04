@@ -1,21 +1,22 @@
-import { AudioLines, CircleCheck, Headphones, Play, RefreshCw } from 'lucide-react';
+import { ArrowDown, AudioLines, CircleCheck, Headphones, Play, RefreshCw } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import './exam-listening.css';
 
 type Props = {
-  clips: { source: string }[];
+  clips: { source: string; firstQuestion: number; lastQuestion: number }[];
   part: number;
   completed?: boolean;
   interrupted?: boolean;
   onComplete: () => void;
   onStarted?: () => void;
+  onQuestionJump: (question: number) => void;
 };
 
 type Position =
   | { phase: 'ready' | 'complete' | 'loading' | 'playing' | 'blocked' | 'failed'; index: number }
   | { phase: 'reading'; index: number; seconds: number };
 
-export default function ExamListeningPlayer({ clips, part, completed, interrupted, onComplete, onStarted }: Props) {
+export default function ExamListeningPlayer({ clips, part, completed, interrupted, onComplete, onStarted, onQuestionJump }: Props) {
   const titleId = useId();
   const [position, setPosition] = useState<Position>({ phase: 'ready', index: 0 });
   const current = useRef<Position>(position);
@@ -121,19 +122,22 @@ export default function ExamListeningPlayer({ clips, part, completed, interrupte
   }
 
   const { phase, index } = completed ? { phase: 'complete', index: total } : position;
-  const nextClip = Math.min(index + 1, total);
+  const currentClip = phase !== 'ready' && phase !== 'complete' ? clips[index] : undefined;
+  const questionRange = currentClip && (currentClip.firstQuestion === currentClip.lastQuestion
+    ? currentClip.firstQuestion : `${currentClip.firstQuestion}–${currentClip.lastQuestion}`);
+  const clipLabel = currentClip ? `đoạn ${index + 1}/${total} · câu ${questionRange}` : '';
   const message = {
     ready: `Đọc trước câu hỏi rồi bấm bắt đầu. Mỗi đoạn phát một lần, cách nhau ${readingTime} giây.`,
-    loading: `Đang tải đoạn ${nextClip}/${total}…`,
-    playing: `Đang phát đoạn ${nextClip}/${total}.`,
-    reading: `Đọc câu hỏi cho đoạn ${nextClip}/${total}.`,
+    loading: <>Đang tải <strong>{clipLabel}</strong>…</>,
+    playing: <>Đang phát <strong>{clipLabel}</strong></>,
+    reading: <>Sắp phát <strong>{clipLabel}</strong></>,
     complete: interrupted ? 'Phần nghe đã được mở trước khi rời bài. Bạn có thể tiếp tục với phần kế tiếp.' : 'Đã phát hết các đoạn trong phần này.',
-    blocked: `Trình duyệt cần thao tác để tiếp tục đoạn ${nextClip}/${total}.`,
-    failed: `Gặp lỗi khi phát đoạn ${nextClip}/${total}. Hãy thử tải lại đoạn này.`,
+    blocked: <>Bấm tiếp tục để nghe <strong>{clipLabel}</strong>.</>,
+    failed: <>Gặp lỗi khi phát <strong>{clipLabel}</strong>.</>,
   }[phase];
   const Icon = phase === 'complete' ? CircleCheck : phase === 'playing' ? AudioLines : Headphones;
 
-  return <section className="work-exam-listening" aria-labelledby={titleId}>
+  return <section className="work-exam-listening" data-active={Boolean(currentClip)} aria-labelledby={titleId}>
     <audio ref={audio} hidden preload="none" onPlaying={handlePlaying} onEnded={advance} onPause={handlePause} onError={handleError} />
     <div className="work-exam-listening-icon"><Icon size={23} aria-hidden="true" /></div>
     <div className="work-exam-listening-details">
@@ -145,6 +149,9 @@ export default function ExamListeningPlayer({ clips, part, completed, interrupte
         <progress aria-label={`Tiến độ nghe phần ${part}`} value={index} max={total} />
       </>}
     </div>
+    {currentClip && <button className="work-button work-secondary work-exam-listening-jump" type="button" onClick={() => onQuestionJump(currentClip.firstQuestion)}>
+      Tới câu {currentClip.firstQuestion} <ArrowDown size={16} aria-hidden="true" />
+    </button>}
     {total > 0 && phase === 'ready' && <button className="work-button" type="button" onClick={start}><Play size={17} aria-hidden="true" /> Bắt đầu phần {part}</button>}
     {(phase === 'blocked' || phase === 'failed') && <button className="work-button work-secondary" type="button" onClick={retry}>{phase === 'failed' ? <RefreshCw size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}{phase === 'failed' ? 'Thử tải lại đoạn' : 'Tiếp tục phát'}</button>}
   </section>;

@@ -171,6 +171,12 @@ export default function Practice({ examId, skill, userId, mode, fullExamId, prev
   const filled = ids.filter((id) => typeof draft[id] === 'number' || String(draft[id] ?? '').trim()).length;
   const stepCount = objective ? parts.length : tasks.length;
   const startingQuestion = parts.slice(0, active).flat().reduce((count, entry) => count + entry.questions.length, 0);
+  let lastQuestion = startingQuestion;
+  const listeningClips = listeningExam ? visibleGroups.map(({ audio, questions }) => {
+    const firstQuestion = lastQuestion + 1;
+    lastQuestion += questions.length;
+    return { source: audio ?? '', firstQuestion, lastQuestion };
+  }) : [];
   const choicesLocked = saving || (expired && skill !== 'speaking');
   const canOpenStep = (index: number) => !choicesLocked && (!listeningExam || (!playingPart && (index === 0 || completedParts.includes(index - 1))));
   const requiredCues = task && ((skill === 'writing' && active === 0) || (skill === 'speaking' && active > 0));
@@ -195,14 +201,19 @@ export default function Practice({ examId, skill, userId, mode, fullExamId, prev
     {group && <div className={skill === 'reading' ? 'work-reader' : 'work-stack'}>
       {skill === 'reading' && <section className="work-panel work-passage" tabIndex={0} aria-label="Bài đọc"><h2>{group.title}</h2><div className="work-prose" lang="en">{group.text}</div></section>}
       <section className="work-panel work-questions" aria-label="Câu hỏi">
-        {skill === 'listening' && (listeningExam ? <><h2>Phần {active + 1} · Câu {startingQuestion + 1}–{startingQuestion + visibleGroups.reduce((sum, item) => sum + item.questions.length, 0)}</h2>
-          {!expired && <ExamListeningPlayer key={active} part={active + 1} clips={visibleGroups.map(({ audio }) => ({ source: audio ?? '' }))}
+        {skill === 'listening' && (listeningExam ? <><h2>Phần {active + 1} · Câu {startingQuestion + 1}–{lastQuestion}</h2>
+          {!expired && <ExamListeningPlayer key={active} part={active + 1} clips={listeningClips} onQuestionJump={(number) => {
+            const question = top.current?.querySelector<HTMLElement>(`[data-listening-question="${number}"]`);
+            question?.focus({ preventScroll: true });
+            question?.scrollIntoView({ block: 'start' });
+          }}
             completed={completedParts.includes(active)} interrupted={checkpoint?.interruptedPart === active} onStarted={() => setPlayingPart(true)} onComplete={() => {
               setPlayingPart(false);
               setCompletedParts((done) => done.includes(active) ? done : [...done, active]);
             }} />}
         </> : <><h2>{group.title}</h2><ListeningAudio key={group.id} source={group.audio} label={group.title} /></>)}
-        {visibleGroups.flatMap(({ questions }) => questions).map((question, index) => <fieldset disabled={choicesLocked} className="work-question" key={question.id} lang="en">
+        {visibleGroups.flatMap(({ questions }) => questions).map((question, index) => <fieldset disabled={choicesLocked} className="work-question" key={question.id} lang="en"
+          data-listening-question={listeningExam ? startingQuestion + index + 1 : undefined} tabIndex={listeningExam ? -1 : undefined}>
           <legend><span className="work-question-index">{startingQuestion + index + 1}</span>{question.prompt}</legend>
           <div className="work-options">{question.options.map((option, optionIndex) => <label className="work-option" key={optionIndex}>
             <input type="radio" name={question.id} value={optionIndex} checked={draft[question.id] === optionIndex} onChange={() => changeAnswer(question.id, optionIndex)} />
