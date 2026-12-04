@@ -1,5 +1,6 @@
 import { ArrowDown, AudioLines, CircleCheck, Headphones, Play, RefreshCw } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
+import { listeningAnnouncementPath } from '../content/listening-announcements';
 import './exam-listening.css';
 
 type Props = {
@@ -12,8 +13,10 @@ type Props = {
   onQuestionJump: (question: number) => void;
 };
 
+type Track = 'announcement' | 'recording';
 type Position =
-  | { phase: 'ready' | 'complete' | 'loading' | 'playing' | 'blocked' | 'failed'; index: number }
+  | { phase: 'ready' | 'complete'; index: number }
+  | { phase: 'loading' | 'playing' | 'blocked' | 'failed'; index: number; track: Track }
   | { phase: 'reading'; index: number; seconds: number };
 
 export default function ExamListeningPlayer({ clips, part, completed, interrupted, onComplete, onStarted, onQuestionJump }: Props) {
@@ -44,16 +47,24 @@ export default function ExamListeningPlayer({ clips, part, completed, interrupte
     };
   }, []);
 
-  async function play(index: number, loadSource: boolean) {
+  function handleFailure(index: number, track: Track) {
+    if (track === 'announcement') void play(index, 'recording', true);
+    else show({ phase: 'failed', index, track });
+  }
+
+  async function play(index: number, track: Track, loadSource: boolean) {
     const player = audio.current;
-    const source = clips[index]?.source;
+    const clip = clips[index];
+    const announcement = track === 'announcement' && clip ? listeningAnnouncementPath(clip.firstQuestion, clip.lastQuestion) : undefined;
+    const source = announcement ?? clip?.source;
+    const resolvedTrack = announcement ? 'announcement' : 'recording';
     if (!player || !source) {
-      show({ phase: 'failed', index });
+      show({ phase: 'failed', index, track: resolvedTrack });
       return;
     }
 
     const request = ++attempt.current;
-    show({ phase: 'loading', index });
+    show({ phase: 'loading', index, track: resolvedTrack });
     try {
       if (loadSource) {
         player.src = source;
@@ -63,24 +74,29 @@ export default function ExamListeningPlayer({ clips, part, completed, interrupte
     } catch (cause) {
       if (attempt.current !== request || current.current.phase !== 'loading') return;
       const blocked = cause instanceof DOMException && cause.name === 'NotAllowedError';
-      show({ phase: blocked ? 'blocked' : 'failed', index });
+      if (blocked) show({ phase: 'blocked', index, track: resolvedTrack });
+      else handleFailure(index, resolvedTrack);
     }
   }
 
   function start() {
     if (current.current.phase !== 'ready') return;
-    void play(0, true);
+    void play(0, 'announcement', true);
     onStarted?.();
   }
 
   function retry() {
-    const { phase, index } = current.current;
-    if (phase === 'blocked' || phase === 'failed') void play(index, phase === 'failed');
+    const state = current.current;
+    if (state.phase === 'blocked' || state.phase === 'failed') void play(state.index, state.track, state.phase === 'failed');
   }
 
   function advance() {
     const state = current.current;
     if (state.phase !== 'playing' || !audio.current?.ended) return;
+    if (state.track === 'announcement') {
+      void play(state.index, 'recording', true);
+      return;
+    }
     const index = state.index + 1;
     if (index === total) {
       show({ phase: 'complete', index });
@@ -94,7 +110,7 @@ export default function ExamListeningPlayer({ clips, part, completed, interrupte
       const seconds = Math.max(0, Math.ceil((resumesAt - Date.now()) / 1_000));
       if (!seconds) {
         window.clearInterval(readingTimer.current);
-        void play(index, true);
+        void play(index, 'announcement', true);
       } else if (current.current.phase === 'reading' && seconds !== current.current.seconds) {
         show({ phase: 'reading', index, seconds });
       }
@@ -103,33 +119,35 @@ export default function ExamListeningPlayer({ clips, part, completed, interrupte
 
   function handlePlaying() {
     const state = current.current;
-    if (state.phase === 'loading') show({ phase: 'playing', index: state.index });
+    if (state.phase === 'loading') show({ ...state, phase: 'playing' });
   }
 
   function handlePause() {
     const state = current.current;
     const player = audio.current;
     if (state.phase === 'playing' && player?.paused && !player.ended && !player.error) {
-      show({ phase: 'blocked', index: state.index });
+      show({ ...state, phase: 'blocked' });
     }
   }
 
   function handleError() {
     const state = current.current;
     if ((state.phase === 'loading' || state.phase === 'playing' || state.phase === 'blocked') && audio.current?.error) {
-      show({ phase: 'failed', index: state.index });
+      handleFailure(state.index, state.track);
     }
   }
 
-  const { phase, index } = completed ? { phase: 'complete', index: total } : position;
+  const displayed: Position = completed ? { phase: 'complete', index: total } : position;
+  const { phase, index } = displayed;
+  const announcing = 'track' in displayed && displayed.track === 'announcement';
   const currentClip = phase !== 'ready' && phase !== 'complete' ? clips[index] : undefined;
   const questionRange = currentClip && (currentClip.firstQuestion === currentClip.lastQuestion
     ? currentClip.firstQuestion : `${currentClip.firstQuestion}–${currentClip.lastQuestion}`);
   const clipLabel = currentClip ? `đoạn ${index + 1}/${total} · câu ${questionRange}` : '';
   const message = {
-    ready: `Đọc trước câu hỏi rồi bấm bắt đầu. Mỗi đoạn phát một lần, cách nhau ${readingTime} giây.`,
-    loading: <>Đang tải <strong>{clipLabel}</strong>…</>,
-    playing: <>Đang phát <strong>{clipLabel}</strong></>,
+    ready: 'Đọc trước câu hỏi rồi bấm bắt đầu. Mỗi đoạn có lời dẫn tiếng Anh và chỉ phát một lần.',
+    loading: <>Đang tải {announcing && 'lời dẫn cho '}<strong>{clipLabel}</strong>…</>,
+    playing: <>Đang phát {announcing && 'lời dẫn cho '}<strong>{clipLabel}</strong></>,
     reading: <>Sắp phát <strong>{clipLabel}</strong></>,
     complete: interrupted ? 'Phần nghe đã được mở trước khi rời bài. Bạn có thể tiếp tục với phần kế tiếp.' : 'Đã phát hết các đoạn trong phần này.',
     blocked: <>Bấm tiếp tục để nghe <strong>{clipLabel}</strong>.</>,

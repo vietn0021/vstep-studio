@@ -10,7 +10,7 @@ import study from './api/study.ts';
 import { adminExamRequestLimit } from './content/admin-exams.ts';
 
 const assetProxy: Record<string, ProxyOptions> = {
-  '^/audio/l[1-9]\\d{0,5}-p[1-3]-[1-9]\\d?\\.mp3(?:\\?.*)?$': {
+  '^/audio/(?:l[1-9]\\d{0,5}-p[1-3]-[1-9]\\d?|announcement-[1-9]\\d?-[1-9]\\d?)\\.mp3(?:\\?.*)?$': {
     target: 'https://vstep-studio.vercel.app',
     changeOrigin: true,
     // Built-in clips are public; avoid sending local development credentials upstream.

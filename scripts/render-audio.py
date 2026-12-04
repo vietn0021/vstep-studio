@@ -15,15 +15,21 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)
     parser.add_argument("--resume", action="store_true", help="Reuse clips from the same transcript revision")
+    parser.add_argument("--announcements", action="store_true", help="Render only the English cues for the Listening exam")
     args = parser.parse_args()
     model = args.model.resolve()
     project = Path(__file__).resolve().parents[1]
-    groups_json = subprocess.check_output(
-        ["node", "--import", "tsx", "--input-type=module", "-e", """
+    source = """
+          import { listeningAnnouncementText } from './content/listening-announcements.ts';
+          const groups = Object.entries(listeningAnnouncementText).map(([file, text]) => ({ id: file.slice(0, -4), text }));
+          console.log(JSON.stringify(groups));
+        """ if args.announcements else """
           import { getListening } from './content/listening.ts';
           import { examCatalog } from './content/exams.ts';
           console.log(JSON.stringify(examCatalog.flatMap(({ id }) => getListening(id))));
-        """], cwd=project, encoding="utf-8"
+        """
+    groups_json = subprocess.check_output(
+        ["node", "--import", "tsx", "--input-type=module", "-e", source], cwd=project, encoding="utf-8"
     )
 
     options = onnxruntime.SessionOptions()
@@ -32,7 +38,9 @@ def main():
     session = onnxruntime.InferenceSession(str(model), sess_options=options, providers=["CPUExecutionProvider"])
     voice = PiperVoice(session=session, config=config)
     output = project / "public" / "audio"
-    output.mkdir(exist_ok=True)
+    if args.announcements:
+        output /= "announcements"
+    output.mkdir(parents=True, exist_ok=True)
     voices = [72, 33, 16, 47, 5, 22]
     pause = bytes(int(config.sample_rate * .24) * 2)
 
@@ -42,10 +50,11 @@ def main():
         if args.resume and path.is_file():
             return
         temp_path = path.with_suffix(".tmp.mp3")
-        lines = group["text"].splitlines() if "-p2-" in group["id"] else [group["text"].replace("\n", " ")]
+        split_turns = args.announcements or "-p2-" in group["id"]
+        lines = group["text"].splitlines() if split_turns else [group["text"].replace("\n", " ")]
         audio = []
         for turn, line in enumerate(line for line in lines if line.strip()):
-            speaker = voices[(index + turn) % len(voices)]
+            speaker = voices[0] if args.announcements else voices[(index + turn) % len(voices)]
             synthesis = SynthesisConfig(speaker_id=speaker, length_scale=1.04)
             audio.extend(chunk.audio_int16_bytes + pause for chunk in voice.synthesize(line, syn_config=synthesis))
         subprocess.run(

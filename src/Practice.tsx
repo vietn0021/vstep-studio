@@ -9,7 +9,7 @@ import { alphabet, fromStorage, skillNames, studyRequest, toStorage, wordCount, 
 const questionLengths = { listening: 35, reading: 40, writing: 2, speaking: 3 };
 const suggestedMinutes = { writing: [20, 40], speaking: [3, 4, 5] };
 const examDirections: Record<Skill, string> = {
-  listening: '35 câu trong 3 phần. Đọc câu hỏi trước khi phát. Các đoạn trong mỗi phần tự nối tiếp và chỉ phát một lượt.',
+  listening: '35 câu trong 3 phần. Lời dẫn tiếng Anh báo phần và nhóm câu. Các đoạn trong mỗi phần tự nối tiếp và chỉ phát một lượt.',
   reading: '4 bài đọc, 40 câu. Bạn có thể chuyển bài và sửa đáp án trong thời gian làm bài.',
   writing: '2 bài trong 60 phút. Dành khoảng 20 phút viết thư hoặc email và 40 phút viết luận.',
   speaking: '3 phần trong 12 phút. Dành khoảng 3 phút tương tác, 4 phút chọn giải pháp và 5 phút phát triển chủ đề.',

@@ -4,24 +4,28 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { get, list, put } from '@vercel/blob';
 import { examCatalog } from '../content/exams.ts';
+import { listeningAnnouncementText } from '../content/listening-announcements.ts';
 import { getListening } from '../content/listening.ts';
-import { audioToken, builtInAudioPrefix, isBuiltInAudioFile } from '../server/exam-media.ts';
+import { audioToken, builtInAnnouncementPrefix, builtInAudioPrefix, isBuiltInAudioFile } from '../server/exam-media.ts';
 
-const directory = process.argv[2] ?? 'public/audio';
+const announcements = process.argv[2] === '--announcements';
+const directory = process.argv[announcements ? 3 : 2] ?? (announcements ? 'public/audio/announcements' : 'public/audio');
+const prefix = announcements ? builtInAnnouncementPrefix : builtInAudioPrefix;
 const token = audioToken();
 if (!token && !(process.env.BLOB_STORE_ID && process.env.VERCEL_OIDC_TOKEN)) throw new Error('Configure the destination Vercel Blob store first.');
 
-const files = examCatalog.flatMap(({ id }) => getListening(id).flatMap((group) => group.audio ? [] : [`${group.id}.mp3`]));
+const files = announcements ? Object.keys(listeningAnnouncementText)
+  : examCatalog.flatMap(({ id }) => getListening(id).flatMap((group) => group.audio ? [] : [`${group.id}.mp3`]));
 const onDisk = (await readdir(directory, { withFileTypes: true })).filter((entry) => entry.isFile() && entry.name.endsWith('.mp3')).map(({ name }) => name);
 const expected = new Set(files);
-if (!files.length || expected.size !== files.length || onDisk.length !== files.length || onDisk.some((file) => !expected.has(file) || !isBuiltInAudioFile(file))) {
-  throw new Error('The MP3 files do not match the complete built-in listening bank.');
+if (!files.length || expected.size !== files.length || onDisk.length !== files.length || onDisk.some((file) => !expected.has(file) || (!announcements && !isBuiltInAudioFile(file)))) {
+  throw new Error(announcements ? 'The MP3 files do not match the complete set of listening announcements.' : 'The MP3 files do not match the complete built-in listening bank.');
 }
 
 const existing = new Set<string>();
 let cursor: string | undefined;
 do {
-  const page = await list({ prefix: builtInAudioPrefix, limit: 1000, cursor, token });
+  const page = await list({ prefix, limit: 1000, cursor, token });
   page.blobs.forEach(({ pathname }) => existing.add(pathname));
   cursor = page.hasMore ? page.cursor : undefined;
 } while (cursor);
@@ -32,7 +36,7 @@ let uploaded = 0;
 const failures: string[] = [];
 
 async function copy(file: string) {
-  const key = builtInAudioPrefix + file;
+  const key = prefix + file;
   const original = await readFile(join(directory, file));
   const expectedHash = sha256(original);
   let present = existing.has(key);
@@ -70,4 +74,4 @@ await Promise.all(Array.from({ length: 8 }, async (_, worker) => {
 if (failures.length) {
   console.error(`Verification failed for ${failures.length} file(s).`, failures.slice(0, 15).join(', '));
   process.exitCode = 1;
-} else console.log(`Ready: ${verified} verified and ${uploaded} newly copied into ${builtInAudioPrefix}`);
+} else console.log(`Ready: ${verified} verified and ${uploaded} newly copied into ${prefix}`);

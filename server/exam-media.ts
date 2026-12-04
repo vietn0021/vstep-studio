@@ -1,11 +1,14 @@
 import { BlobNotFoundError, get, head } from '@vercel/blob';
+import { listeningAnnouncementText } from '../content/listening-announcements.ts';
 import { fullExamIdPattern } from '../content/types.ts';
 
 export const audioPrefix = 'vstep/v1/exam-audio/';
 const builtInAudioRevision = 2;
 export const builtInAudioPrefix = `vstep/v1/builtin-audio/v${builtInAudioRevision}/`;
+export const builtInAnnouncementPrefix = `${builtInAudioPrefix}announcements/`;
 export const builtInAudioPath = (id: string) => `/audio/${id}.mp3?v=${builtInAudioRevision}`;
 export const isBuiltInAudioFile = (file: string) => /^l[1-9]\d{0,5}-p[1-3]-[1-9]\d?\.mp3(?![\s\S])/.test(file);
+export const isBuiltInAnnouncementFile = (file: string) => Object.hasOwn(listeningAnnouncementText, file);
 export const audioToken = () => process.env.VSTEP_BLOB_READ_WRITE_TOKEN ?? process.env.BLOB_READ_WRITE_TOKEN;
 export const audioPath = (file: string) => `/api/exam-audio?file=${file}`;
 export const audioMimeTypes = { mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', ogg: 'audio/ogg' } as const;
